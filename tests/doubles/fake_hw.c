@@ -2,33 +2,26 @@
 
 #include <string.h>
 
+#include "app_io.h"
 #include "fake_time.h"
 #include "selftest.h"
 
-char fake_con[65536];
+char fake_con[262144];
 size_t fake_con_len;
 char fake_aux[512];
+int fake_con_tx_pending;
+int fake_aux_tx_pending;
 int fake_leds[APP_LED_COUNT];
 int fake_led_stuck[APP_LED_COUNT];
 int fake_button;
+int fake_btn_armed;
 int fake_mark_edges;
-const char *fake_con_input;
-int fake_aux_fail;
 int fake_recovered;
 uint32_t fake_cycles_extra;
-int fake_btn_pending;
-uint32_t fake_btn_t;
 int fake_probe_edges[4];
 int fake_resets;
 uint32_t fake_rx_dropped;
-int fake_eol_pending;
-app_t *fake_app;
-int fake_lock_fail[APP_LOCK_COUNT];
-int fake_locks_held;
-int fake_crit_depth;
-int fake_os_cmd;
-int fake_mode_posts;
-int fake_log_posts;
+int fake_os_reports;
 
 static uint32_t pulse[2];
 static void pwm_set(void *ctx, uint32_t us) { pulse[(intptr_t)ctx] = us; }
@@ -47,33 +40,25 @@ static bool led_get(app_led_t l) { return fake_leds[l] != 0; }
 static bool button_pressed(void) { return fake_button != 0; }
 static void mark(bool level) { fake_mark_edges += level ? 1 : 0; }
 
-static void con_write(const char *s, size_t len)
+static void con_tx_start(const char *s, size_t len)
 {
   if (fake_con_len + len < sizeof fake_con) {
     memcpy(&fake_con[fake_con_len], s, len);
     fake_con_len += len;
     fake_con[fake_con_len] = '\0';
   }
+  fake_con_tx_pending++;
 }
 
-static int con_getc(void)
+static void aux_tx_start(const char *s, size_t len)
 {
-  if (fake_con_input == NULL || *fake_con_input == '\0') {
-    return -1;
-  }
-  return (unsigned char)*fake_con_input++;
-}
-
-static dev_status_t aux_write(const char *s, size_t len)
-{
-  if (fake_aux_fail) {
-    return DEV_ERR_TIMEOUT;
-  }
   size_t n = len < sizeof fake_aux - 1 ? len : sizeof fake_aux - 1;
   memcpy(fake_aux, s, n);
   fake_aux[n] = '\0';
-  return DEV_OK;
+  fake_aux_tx_pending++;
 }
+
+static void btn_arm(void) { fake_btn_armed = 1; }
 
 static dev_status_t mem_read_restart(uint8_t addr7, uint8_t reg, uint8_t *val)
 {
@@ -84,62 +69,23 @@ static dev_status_t mem_read_restart(uint8_t addr7, uint8_t reg, uint8_t *val)
 }
 
 static void recover(void) { fake_recovered++; }
-
 static uint32_t cycles(void) { return fake_time_now_ms * 48000u + fake_cycles_extra; }
 static uint32_t micros(void) { return fake_time_now_ms * 1000u + fake_cycles_extra / 48u; }
 static uint32_t cal_loop(void) { return 1750u; }
 static void probe(unsigned n, bool level) { fake_probe_edges[n] += level ? 1 : 0; }
-static bool btn_take(uint32_t *t)
-{
-  if (!fake_btn_pending) {
-    return false;
-  }
-  fake_btn_pending = 0;
-  *t = fake_btn_t;
-  return true;
-}
-static bool rx_eol_take(uint32_t *t)
-{
-  if (!fake_eol_pending) {
-    return false;
-  }
-  fake_eol_pending--;
-  *t = cycles();
-  return true;
-}
 static uint32_t rx_dropped(void) { return fake_rx_dropped; }
 static uint32_t stack_used(void) { return 800u; }
 static uint32_t stack_size(void) { return 1024u; }
 static void do_reset(void) { fake_resets++; }
 
-static bool lock(app_lock_t id, uint32_t timeout_ms)
+/** Метрики ОС — у прошивці з App/bsp.c (FreeRTOS); тут — два рядки, щоб перевірити звіт Console. */
+static size_t os_report(int id, unsigned part, char *buf, size_t size)
 {
-  (void)timeout_ms;
-  if (fake_lock_fail[id]) {
-    return false;
+  if (part == 0u) {
+    fake_os_reports++;
   }
-  fake_locks_held++;
-  return true;
+  return part < 2u ? (size_t)app_format(buf, size, "OS,id=%d,part=%u\r\n", id, part) : 0u;
 }
-static void unlock(app_lock_t id)
-{
-  (void)id;
-  fake_locks_held--;
-}
-static void crit(bool enter) { fake_crit_depth += enter ? 1 : -1; }
-static void log_post(const char *s, size_t len)
-{
-  fake_log_posts++;
-  con_write(s, len);
-}
-static void mode_post(int m)
-{
-  fake_mode_posts++;
-  app_set_mode(fake_app, (app_mode_t)m);
-}
-static void rec_post(int16_t pan, int16_t tilt) { app_rec_add(fake_app, pan, tilt); }
-static void long_post(app_long_op_t op) { app_long_run(fake_app, op); }
-static void os_cmd(int id) { fake_os_cmd = id; }
 
 void fake_hw_init(fake_hw_t *f)
 {
@@ -148,26 +94,19 @@ void fake_hw_init(fake_hw_t *f)
   fake_con_len = 0;
   fake_con[0] = '\0';
   fake_aux[0] = '\0';
+  fake_con_tx_pending = 0;
+  fake_aux_tx_pending = 0;
   memset(fake_leds, 0, sizeof fake_leds);
   memset(fake_led_stuck, 0, sizeof fake_led_stuck);
   fake_button = 0;
+  fake_btn_armed = 0;
   fake_mark_edges = 0;
-  fake_con_input = NULL;
-  fake_aux_fail = 0;
   fake_recovered = 0;
   fake_cycles_extra = 0;
-  fake_btn_pending = 0;
-  fake_btn_t = 0;
   memset(fake_probe_edges, 0, sizeof fake_probe_edges);
   fake_resets = 0;
   fake_rx_dropped = 0;
-  fake_eol_pending = 0;
-  memset(fake_lock_fail, 0, sizeof fake_lock_fail);
-  fake_locks_held = 0;
-  fake_crit_depth = 0;
-  fake_os_cmd = -1;
-  fake_mode_posts = 0;
-  fake_log_posts = 0;
+  fake_os_reports = 0;
   fake_time_reset();
 
   fake_i2c_init_mpu6050(&f->i2c_fake);
@@ -182,14 +121,11 @@ void fake_hw_init(fake_hw_t *f)
     .i2c = &f->i2c, .spi = &f->spi, .time = &fake_time,
     .mpu = &f->mpu, .flash = &f->flash, .servo_pan = &f->pan, .servo_tilt = &f->tilt,
     .led_set = led_set, .led_get = led_get, .button_pressed = button_pressed, .mark = mark,
-    .con_write = con_write, .con_getc = con_getc, .aux_write = aux_write,
+    .con_tx_start = con_tx_start, .aux_tx_start = aux_tx_start, .btn_arm = btn_arm,
     .i2c_mem_read_restart = mem_read_restart, .i2c_recover = recover,
-    .cycles = cycles, .micros = micros, .cal_loop = cal_loop, .probe = probe, .btn_take = btn_take,
-    .rx_eol_take = rx_eol_take, .rx_dropped = rx_dropped, .stack_used = stack_used,
-    .stack_size = stack_size, .reset = do_reset,
-    .lock = lock, .unlock = unlock, .crit = crit, .log_post = log_post, .mode_post = mode_post,
-    .rec_post = rec_post, .long_post = long_post, .os_cmd = os_cmd,
-    .sysclk_hz = 48000000u, .board_name = "FAKE", .fw_version = "test", .fw_git = "deadbeef",
+    .cycles = cycles, .micros = micros, .cal_loop = cal_loop, .probe = probe, .rx_dropped = rx_dropped,
+    .stack_used = stack_used, .stack_size = stack_size, .reset = do_reset, .os_report = os_report,
+    .sysclk_hz = 48000000u, .tick_us = 1000u, .board_name = "FAKE", .fw_version = "test", .fw_git = "deadbeef",
   };
 }
 
@@ -202,3 +138,5 @@ int fake_con_count(const char *needle)
   }
   return n;
 }
+
+const char *fake_con_since(size_t mark) { return &fake_con[mark]; }
