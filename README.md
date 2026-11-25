@@ -2,6 +2,8 @@
 
 Курс «Системне програмування вбудованих систем», КПІ ім. Ігоря Сікорського, ІО-31, Сас Євгеній.
 
+**ЛР5:** той самий продукт на QP/C v8.1.6 поверх FreeRTOS з ЛР4: п'ять активних об'єктів з ієрархічними машинами станів, AO-власники ресурсів замість м'ютексів, лише події між AO, уся пам'ять статична. Три прошивки (теги `lab3`, `lab4` і поточна) виміряно тими самими сценаріями. Проєкт — [docs/qp-design.md](docs/qp-design.md), діаграми — [docs/statecharts/](docs/statecharts/).
+
 **ЛР4:** той самий продукт на FreeRTOS V11.3.1 (порт ARM_CM0, heap_4): сім задач із пріоритетами, черги, м'ютекси, сповіщення з ISR; обидві прошивки виміряно тими самими сценаріями в один день і порівняно. Звіт — [docs/lab4-report.md](docs/lab4-report.md). Прошивка ЛР3 — тег `lab3`.
 
 **ЛР3:** продукт працює як ціле на super loop: режими LIVE/HOLD/REC/PLAY, комплементарний фільтр, запис траєкторії у W25Q64, CLI, виміри часу, пам'яті й меж підходу. Звіт — [docs/lab3-report.md](docs/lab3-report.md).
@@ -11,6 +13,8 @@
 
 | Документ | Що всередині |
 |---|---|
+| [docs/qp-design.md](docs/qp-design.md) | AO, пріоритети, події, AO-власники ресурсів, пам'ять, збірки сценаріїв |
+| [docs/statecharts/](docs/statecharts/) | діаграми станів п'яти AO і взаємодії (PlantUML і SVG) |
 | [docs/lab4-report.md](docs/lab4-report.md) | звіт ЛР4 ([PDF](docs/lab4-report.pdf), [відеозвіт](https://drive.google.com/file/d/1MQMoJRLcpDYDiYF__TS3ai4pAc1USsIo/view?usp=sharing)) |
 | [docs/rtos-design.md](docs/rtos-design.md) | задачі, пріоритети, механізми взаємодії, конфігурація ядра |
 | [docs/comparison.md](docs/comparison.md) | порівняльна таблиця super loop і FreeRTOS, метрики ОС, сценарії §7.2 |
@@ -54,6 +58,12 @@ python3 tools/analyze_metrics.py --fw lr3|lr4 && python3 tools/compare.py   # do
 
 Для `make sim` / `make scenarios` потрібні [wokwi-cli](https://docs.wokwi.com/wokwi-ci/cli-installation), `sigrok-cli`
 і токен `WOKWI_CLI_TOKEN` (або файл `~/.wokwi_token`).
+
+## Ліцензії
+
+* QP/C (Quantum Leaps, `firmware/Middlewares/qpc`) — подвійна ліцензія: GPLv3 або комерційна. Ця навчальна робота використовує QP/C на умовах GPLv3; продукт із закритим кодом потребував би комерційної ліцензії Quantum Leaps.
+* FreeRTOS-Kernel (`firmware/Middlewares/FreeRTOS`) — MIT.
+* STM32CubeC0 HAL і CMSIS (`firmware/Drivers`) — BSD-3-Clause / Apache-2.0 (ліцензії в каталогах драйверів).
 
 ## Справжня плата (бонус)
 
