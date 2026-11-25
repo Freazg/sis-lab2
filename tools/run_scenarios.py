@@ -61,6 +61,7 @@ VARIANTS_LR5 = {  # App/scenario.h; без вимірювань — лише т�
     "pool1": "-DAPP_SCN=9 -DAPP_MEAS=0 -DAPP_QP_CHECKS=1",
     "stack-small": "-DAPP_SCN=10",
     "tick200": "-DRTOS_TICK_HZ=200",
+    "con-isr": "-DAPP_CON_ISR=1",  # події консолі з переривання USART2, як на кристалі (порівняння)
 }
 VARIANT = None  # збірка поточного сценарію: у збірках сценаріїв ЛР5 немає stack, heap-рядка і perfcal
 VARIANTS = {
@@ -539,6 +540,9 @@ LR5_SCN = {  # ЛР5 §9.2–9.3: name: (функція, щупи, запас, �
     "s3-mutex-p1": (s3_part(0), BASE_CHANNELS, 90000, "mutex"),
     "s3-mutex-p2": (s3_part(1), BASE_CHANNELS, 90000, "mutex"),
     "s3-mutex-p3": (s3_part(2), BASE_CHANNELS, 90000, "mutex"),
+    "s3-con-isr-p1": (s3_part(0), BASE_CHANNELS, 90000, "con-isr"),
+    "s3-con-isr-p2": (s3_part(1), BASE_CHANNELS, 90000, "con-isr"),
+    "s3-con-isr-p3": (s3_part(2), BASE_CHANNELS, 90000, "con-isr"),
     "s3-tick200-p1": (s3_part(0), BASE_CHANNELS, 90000, "tick200"),
     "s3-tick200-p2": (s3_part(1), BASE_CHANNELS, 90000, "tick200"),
     "s3-tick200-p3": (s3_part(2), BASE_CHANNELS, 90000, "tick200"),

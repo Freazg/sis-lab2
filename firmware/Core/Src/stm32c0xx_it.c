@@ -49,6 +49,7 @@ __attribute__((naked)) void HardFault_Handler(void)
  * зняття маски, як виконалось би на кристалі після cpsie (подробиці — у wokwi_enable_irq).
  */
 #define WOKWI_DEFER_BTN 0x1u
+#define WOKWI_DEFER_RX  0x2u
 #define WOKWI_DEFER_AUX 0x4u
 static volatile uint32_t wokwi_primask;
 static volatile uint32_t wokwi_ticks_pending;
@@ -72,6 +73,12 @@ static void wokwi_flush_isr(void)
     {
       bsp_btn_from_isr();
     }
+#if APP_CON_ISR
+    if (bits & WOKWI_DEFER_RX)
+    {
+      bsp_con_from_isr();
+    }
+#endif
     if (bits & WOKWI_DEFER_AUX)
     {
       bsp_aux_from_isr();
@@ -207,8 +214,23 @@ void USART2_IRQHandler(void)
   /* Лише драйвер: байт передачі в TDR, прийнятий байт у кільце. Жодних викликів QP: Q_NEW і post з переривання в
    * моделі Wokwi — по 76 мкс, і в адресній фазі обміну з MPU-6050 (I2C без розтягування SCL) це губило байт.
    * Рядок збирає і надсилає Console хук простою (App/bsp.c), кінець передачі — теж він */
-  (void)platform_con_tx_isr();
-  (void)platform_con_rx_isr();
+  bool tx_end = platform_con_tx_isr();
+  bool rx = platform_con_rx_isr();
+#if APP_CON_ISR
+  if (tx_end || rx)
+  {
+#if BOARD_WOKWI
+    if (wokwi_defer(WOKWI_DEFER_RX))
+    {
+      return;
+    }
+#endif
+    bsp_con_from_isr();
+  }
+#else
+  (void)tx_end;
+  (void)rx;
+#endif
   /* USER CODE END USART2_IRQn 0 */
 }
 

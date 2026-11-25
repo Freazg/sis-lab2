@@ -27,6 +27,12 @@
 #define SCN_POOL1         9  /* §9.3.5: пул малих подій — 1 блок -> Q_onError (qf_dyn) */
 #define SCN_STACK_SMALL   10 /* §9.2: стек Sensor 112 слів, нижче виміряних 127 -> хук переповнення */
 
+/* Події консолі (LINE, TX_DONE): 0 — з хука простою (основна збірка), 1 — з переривання USART2, як було б на
+ * кристалі; у моделі Wokwi post з ISR довгий для адресної фази I2C (журнал проблем ЛР5) */
+#ifndef APP_CON_ISR
+#define APP_CON_ISR 0
+#endif
+
 /* Збірки сценаріїв мають вмістити у 32 КБ свій код: без звітів, які в цих сценаріях не потрібні (perfcal, hist, evt,
  * повна довідка). Відповідь на них — ERR,meas_not_in_this_build */
 #define APP_LEAN (APP_SCN != 0)

@@ -233,7 +233,7 @@ static LineEvt *l_line; /* рядок, що збирається; NULL — мі�
 static uint8_t l_len;
 static uint8_t l_drop; /* пул вичерпано на початку рядка: решта рядка відкидається */
 
-static void con_lines(void)
+static void con_events(BaseType_t *woken)
 {
   int c;
   while ((c = platform_con_getc()) >= 0) {
@@ -244,7 +244,9 @@ static void con_lines(void)
         l_line->s[l_len] = '\0';
         l_line->stamped = stamped;
         l_line->t_eol = t_eol;
-        if (!QACTIVE_POST_X(AO_Console, &l_line->super, 1U, NULL)) {
+        bool ok = woken != NULL ? QACTIVE_POST_X_FROM_ISR(AO_Console, &l_line->super, 1U, woken, NULL)
+                                : QACTIVE_POST_X(AO_Console, &l_line->super, 1U, NULL);
+        if (!ok) {
           g_meas.lost_lines++;
         }
         l_line = NULL;
@@ -253,7 +255,11 @@ static void con_lines(void)
       continue;
     }
     if (l_line == NULL && !l_drop) {
-      l_line = Q_NEW_X(LineEvt, 1U, LINE_SIG);
+      if (woken != NULL) {
+        Q_NEW_X_FROM_ISR(l_line, LineEvt, 1U, LINE_SIG);
+      } else {
+        l_line = Q_NEW_X(LineEvt, 1U, LINE_SIG);
+      }
       if (l_line == NULL) {
         g_meas.lost_lines++; /* §9.3.4: потік рядків швидший за Console — втрата з лічильником */
         l_drop = 1;
@@ -270,17 +276,33 @@ static void con_lines(void)
       }
     }
   }
+  if (platform_con_tx_take_done()) {
+    if (woken != NULL) {
+      QACTIVE_POST_FROM_ISR(AO_Console, &txDoneEvt, woken, NULL);
+    } else {
+      QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
+    }
+  }
 }
 
 /** Простій: події консолі. Кінець передачі -> TX_DONE, прийняті рядки -> LINE; задачним QACTIVE_POST, бо post з
  *  переривання в моделі Wokwi надто довгий для обміну I2C (platform.c, журнал проблем ЛР5) */
 void vApplicationIdleHook(void)
 {
-  con_lines();
-  if (platform_con_tx_take_done()) {
-    QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
-  }
+#if !APP_CON_ISR
+  con_events(NULL);
+#endif
 }
+
+#if APP_CON_ISR
+/** Збірка APP_CON_ISR=1: події консолі прямо з переривання USART2, як було б на кристалі (порівняння, журнал ЛР5) */
+void bsp_con_from_isr(void)
+{
+  BaseType_t woken = pdFALSE;
+  con_events(&woken);
+  portYIELD_FROM_ISR(woken);
+}
+#endif
 
 void bsp_aux_from_isr(void)
 {
