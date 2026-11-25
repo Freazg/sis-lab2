@@ -533,7 +533,7 @@ LR5_SCN = {  # ЛР5 §9.2–9.3: name: (функція, щупи, запас, �
     "q-flash-long": (q_flash, BASE_CHANNELS, 30000, "long-step"),
     "q-sensor": (q_sensor, BASE_CHANNELS, 12000, None),
     "q-sensor-block": (q_sensor, BASE_CHANNELS, 12000, "block-sensor"),
-    "sc2-btn-idle-slow": (sc2_btn_idle, BASE_CHANNELS, 25000, "slow-ctrl"),
+    "sc2-btn-idle-slow": (sc2_btn_idle, BASE_CHANNELS, 60000, "slow-ctrl"),  # простій ≈ 1 %: відповіді повільні
     "q-optimeout": (q_optimeout, BASE_CHANNELS, 30000, "op-timeout"),
     "q-optimeout-long": (lambda: q_optimeout(True), BASE_CHANNELS, 30000, "long-step"),
     "s3-mutex-p1": (s3_part(0), BASE_CHANNELS, 90000, "mutex"),
