@@ -592,7 +592,9 @@ static const uint16_t probe_pin[PROBE_COUNT] = { PROBE0_PIN, PROBE1_PIN, PROBE2_
  *  Аналізатор декодує три лінії як паралельну шину. Один запис BSRR — з traceTASK_SWITCHED_IN */
 void platform_trace_prio(unsigned prio)
 {
-  GPIOB->BSRR = (0x7u << (16u + 12u)) | ((prio & 0x7u) << 12u);
+  /* скидаються лише біти, яких немає в коді: модель Wokwi при одночасних BS і BR лишає 0 (на кристалі BS має
+   * перевагу), і лінія показувала б голку замість рівня */
+  GPIOB->BSRR = ((~prio & 0x7u) << (16u + 12u)) | ((prio & 0x7u) << 12u);
 }
 
 void platform_probe(unsigned n, bool level)
