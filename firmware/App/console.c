@@ -56,6 +56,7 @@ static QState Console_sending(Console *const me, QEvt const *const e);
 static QEvt const textAckEvt = QEVT_INITIALIZER(TEXT_ACK_SIG);
 static QEvt const scanEvt = QEVT_INITIALIZER(SCAN_SIG);
 
+#if APP_MEAS
 static const char *const stat_names[APP_ST_COUNT] = {
   "cli", "btn", "imu", "servo", "rec", "play", "loop",
   "i2c_read", "flash_prog", "flash_erase", "flash_read",
@@ -66,6 +67,8 @@ static const char *const evt_names[APP_EV_COUNT] = {
   "boot", "btn_press", "mode", "erase_start", "erase_done", "prog_start", "prog_done",
   "dump_start", "dump_done", "imu_lost", "imu_restored",
 };
+
+#endif
 
 static const char *const help_lines[] = {
   "cmds: help selftest status cal dump erase mode live|hold|rec|play limits <a> <b>\r\n",
@@ -139,6 +142,7 @@ static size_t fmt(Console *const me, const char *f, ...)
   return (size_t)n < sizeof me->txbuf ? (size_t)n : sizeof me->txbuf - 1u;
 }
 
+#if APP_MEAS
 static size_t jitter_line(Console *const me, const char *name, const perf_jitter_t *j)
 {
   return fmt(me, "JITTER name=%s period_us=%lu n=%lu min_us=%ld max_us=%ld p99_us=%lu missed=%lu viol=%lu\r\n",
@@ -219,12 +223,15 @@ static size_t perfcal_line(Console *const me, unsigned part)
   return 0;
 }
 
+#endif /* APP_MEAS */
+
 static size_t report_line(Console *const me)
 {
   unsigned part = me->part++;
   switch (me->rep) {
     case REP_HELP:
       return part < Q_DIM(help_lines) ? fmt(me, "%s", help_lines[part]) : 0u;
+#if APP_MEAS
     case REP_STATS:
       return stats_line(me, part);
     case REP_HIST:
@@ -241,6 +248,7 @@ static size_t report_line(Console *const me)
       return me->hw->os_report(me->os_id, part, me->txbuf, sizeof me->txbuf);
     case REP_PERFCAL:
       return perfcal_line(me, part);
+#endif
 #if APP_CAP
     case REP_CAPUART:
       if (part == 0u) {
@@ -336,6 +344,7 @@ static QState execute(Console *const me, const cli_cmd_t *c, uint32_t t_eol, uin
     case CLI_ERASE:
       ao_post_cmd(AO_Controller, c, &me->super); /* режими; dump і erase — лише в LIVE/HOLD */
       return Q_HANDLED();
+#if APP_MEAS
     case CLI_TASKS:
     case CLI_STACK:
     case CLI_HEAP:
@@ -349,20 +358,38 @@ static QState execute(Console *const me, const cli_cmd_t *c, uint32_t t_eol, uin
       me->os_id = (uint8_t)c->id;
       return report(me, REP_OS);
     case CLI_STATS: return report(me, REP_STATS);
-    case CLI_STATS_RESET:
-      meas_reset(g_meas.jit[MEAS_JIT_IMU].period_us);
-      ao_print(&me->super, "STATS,RESET\r\n");
-      return Q_HANDLED();
     case CLI_HIST: return report(me, REP_HIST);
-    case CLI_MEM:
-      ao_print(&me->super, "STACK used=%lu reserved=%lu\r\n", (unsigned long)hw->stack_used(),
-               (unsigned long)hw->stack_size());
-      return Q_HANDLED();
     case CLI_EVT:
       me->evt_end = g_meas.evt_n;
       me->evt_first = me->evt_end > APP_EVT_LOG ? me->evt_end - APP_EVT_LOG : 0u;
       return report(me, REP_EVT);
     case CLI_PERFCAL: return report(me, REP_PERFCAL);
+#else
+    case CLI_TASKS:
+    case CLI_STACK:
+    case CLI_HEAP:
+    case CLI_CTXSW:
+    case CLI_QSTAT:
+    case CLI_TRACE:
+    case CLI_FAULT_INV_MUTEX:
+    case CLI_FAULT_INV_SEM:
+    case CLI_FAULT_STARVE:
+    case CLI_FAULT_QFLOOD:
+    case CLI_STATS:
+    case CLI_HIST:
+    case CLI_EVT:
+    case CLI_PERFCAL:
+      ao_print(&me->super, "ERR,meas_not_in_this_build\r\n");
+      return Q_HANDLED();
+#endif
+    case CLI_STATS_RESET:
+      meas_reset(g_meas.jit[MEAS_JIT_IMU].period_us);
+      ao_print(&me->super, "STATS,RESET\r\n");
+      return Q_HANDLED();
+    case CLI_MEM:
+      ao_print(&me->super, "STACK used=%lu reserved=%lu\r\n", (unsigned long)hw->stack_used(),
+               (unsigned long)hw->stack_size());
+      return Q_HANDLED();
     case CLI_RESET:
       hw->reset();
       return Q_HANDLED();

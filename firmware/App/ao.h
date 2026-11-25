@@ -21,6 +21,11 @@
 #ifndef APP_CAP
 #define APP_CAP 0
 #endif
+/* Звіти вимірювань (stats, hist, evt, perfcal, tasks, stack, heap, ctxsw, qstat). У збірці cap їх немає: на запис шин
+ * аналізатором вони не потрібні, а разом з cap прошивка не вміщається у 32 КБ. Відповідь — ERR,meas_not_in_this_build */
+#ifndef APP_MEAS
+#define APP_MEAS (!APP_CAP)
+#endif
 
 /* ---- Пріоритети: порядок задач ЛР4 (rate/deadline-monotonic), обґрунтування — qp-design.md ---- */
 enum {

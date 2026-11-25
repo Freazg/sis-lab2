@@ -231,6 +231,7 @@ int snprintf(char *buf, size_t size, const char *fmt, ...)
   return n;
 }
 
+#if APP_MEAS
 /* ---- Метрики ОС і QP (Console друкує рядок за рядком) ------------------------------------------- */
 /* Задачі: AO від старшого пріоритету, потім IDLE. Дані — по дескриптору задачі (ulTaskGetRunTimeCounter,
  * uxTaskGetStackHighWaterMark), тож configUSE_TRACE_FACILITY не потрібен: формат рядків той самий, що в ЛР4 */
@@ -380,3 +381,13 @@ size_t bsp_os_report(int id, unsigned part, char *buf, size_t size)
       return part == 0u ? line(buf, size, "ERR,needs_build_faults\r\n") : 0u;
   }
 }
+#else
+size_t bsp_os_report(int id, unsigned part, char *buf, size_t size)
+{
+  (void)id;
+  (void)part;
+  (void)buf;
+  (void)size;
+  return 0;
+}
+#endif /* APP_MEAS */
