@@ -183,11 +183,25 @@ void bsp_trace_switched_in(unsigned prio)
 
 void bsp_tick_cost(uint32_t cycles) { perf_add(&tick_cost, cycles); }
 
+/* Події консолі (рядки, TX_DONE) — з IDLE, а коли IDLE не виконується — з хука тіку (con_events нижче) */
+static volatile uint8_t con_busy;   /* IDLE зараз у con_events */
+static volatile uint8_t idle_ticks; /* тіків поспіль без IDLE */
+static void con_events(BaseType_t *woken);
+
 /** Тік FreeRTOS: часові події QP (§5.6) і вікно завантаження CPU, 1 с. Контекст переривання: лише FromISR. */
 void vApplicationTickHook(void)
 {
   BaseType_t woken = pdFALSE;
   QTIMEEVT_TICK_FROM_ISR(0U, &woken, NULL);
+  /* Процесор зайнятий понад 3 тіки (IDLE не виконується): події консолі — звідси, FromISR. Інакше команди й
+   * відповіді стояли б, поки не звільниться процесор (sc5-break: 300 Гц). У звичайному режимі — лише з IDLE:
+   * post з переривання в моделі Wokwi довгий для адресної фази I2C (журнал проблем ЛР5) */
+  if (idle_ticks < 255u) {
+    idle_ticks++;
+  }
+  if (idle_ticks > 3u && !con_busy) {
+    con_events(&woken);
+  }
 #if APP_SCN == SCN_FAULTS || APP_SCN == SCN_QFLOOD_NOMARG
   if (qflood_armed) {
     qflood_from_isr(&woken);
@@ -233,7 +247,7 @@ static LineEvt *l_line; /* рядок, що збирається; NULL — мі�
 static uint8_t l_len;
 static uint8_t l_drop; /* пул вичерпано на початку рядка: решта рядка відкидається */
 
-static void con_lines(void)
+static void con_events(BaseType_t *woken)
 {
   int c;
   while ((c = platform_con_getc()) >= 0) {
@@ -244,7 +258,9 @@ static void con_lines(void)
         l_line->s[l_len] = '\0';
         l_line->stamped = stamped;
         l_line->t_eol = t_eol;
-        if (!QACTIVE_POST_X(AO_Console, &l_line->super, 1U, NULL)) {
+        bool ok = woken != NULL ? QACTIVE_POST_X_FROM_ISR(AO_Console, &l_line->super, 1U, woken, NULL)
+                                : QACTIVE_POST_X(AO_Console, &l_line->super, 1U, NULL);
+        if (!ok) {
           g_meas.lost_lines++;
         }
         l_line = NULL;
@@ -253,7 +269,11 @@ static void con_lines(void)
       continue;
     }
     if (l_line == NULL && !l_drop) {
-      l_line = Q_NEW_X(LineEvt, 1U, LINE_SIG);
+      if (woken != NULL) {
+        Q_NEW_X_FROM_ISR(l_line, LineEvt, 1U, LINE_SIG);
+      } else {
+        l_line = Q_NEW_X(LineEvt, 1U, LINE_SIG);
+      }
       if (l_line == NULL) {
         g_meas.lost_lines++; /* §9.3.4: потік рядків швидший за Console — втрата з лічильником */
         l_drop = 1;
@@ -270,16 +290,23 @@ static void con_lines(void)
       }
     }
   }
+  if (platform_con_tx_take_done()) {
+    if (woken != NULL) {
+      QACTIVE_POST_FROM_ISR(AO_Console, &txDoneEvt, woken, NULL);
+    } else {
+      QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
+    }
+  }
 }
 
 /** Простій: події консолі. Кінець передачі -> TX_DONE, прийняті рядки -> LINE; задачним QACTIVE_POST, бо post з
  *  переривання в моделі Wokwi надто довгий для обміну I2C (platform.c, журнал проблем ЛР5) */
 void vApplicationIdleHook(void)
 {
-  con_lines();
-  if (platform_con_tx_take_done()) {
-    QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
-  }
+  con_busy = 1; /* хук тіку не заходить у con_events, поки її виконує IDLE */
+  idle_ticks = 0;
+  con_events(NULL);
+  con_busy = 0;
 }
 
 void bsp_aux_from_isr(void)

@@ -633,12 +633,38 @@ def run(name):
            "--scenario", str(yaml.relative_to(ROOT)), "--serial-log-file", str(log), "--elf", str(elf)]
     if channels:
         cli += ["--vcd-file", str(VCD / f"{FW}-{name}.vcd")]  # ЛР3 без --fw: lr3-<ім'я>.vcd, як раніше
-    t0 = time.time()
-    res = subprocess.run(cli + ["."], cwd=ROOT, env=capture.token_env(), capture_output=True, text=True)
-    print(f"== {name}: exit {res.returncode}, {time.time() - t0:.0f} с")
-    if res.returncode != 0:
-        print(res.stdout[-1500:], res.stderr[-1500:])
+    for attempt in range(4):
+        t0 = time.time()
+        res = subprocess.run(cli + ["."], cwd=ROOT, env=capture.token_env(), capture_output=True, text=True)
+        out = res.stdout + res.stderr
+        print(f"== {name}: exit {res.returncode}, {time.time() - t0:.0f} с", flush=True)
+        if res.returncode == 0:
+            break
+        print(res.stdout[-1500:], res.stderr[-1500:], flush=True)
+        if "monthly CI minute quota" in out and not rotate_token():
+            break
+        if not any(k in out for k in ("monthly CI minute quota", "code 1006", "WebSocket was closed", "ENOTFOUND",
+                                      "ECONNRESET", "ETIMEDOUT")):
+            break  # помилка сценарію чи прошивки, а не транспорту — повтор нічого не дасть
+        time.sleep(5)
     return res.returncode
+
+
+def rotate_token():
+    """Безкоштовний план: 50 хв CI на місяць на акаунт. Вичерпаний ~/.wokwi_token -> .exhausted-N, наступний
+    ~/.wokwi_token.newK стає поточним. Вміст токенів не читається і не друкується."""
+    home = pathlib.Path.home()
+    fresh = sorted(home.glob(".wokwi_token.new*"))
+    if not fresh:
+        print("!! токени вичерпано: потрібен новий ~/.wokwi_token.newK", flush=True)
+        return False
+    cur = home / ".wokwi_token"
+    n = len(list(home.glob(".wokwi_token.exhausted-*"))) + 1
+    if cur.exists():
+        cur.rename(home / f".wokwi_token.exhausted-{n}")
+    fresh[0].rename(cur)
+    print(f"!! квоту вичерпано: далі {fresh[0].name}", flush=True)
+    return True
 
 
 def main(argv):
