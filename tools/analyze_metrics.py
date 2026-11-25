@@ -504,7 +504,7 @@ def main_fw(fw):
     VCD_PREFIX = f"cmp/{fw}-"
     names = sorted(p.stem for p in RUNS.glob("*.log"))
     r = {"fw": fw, "runs": {n: summary(n) for n in names}}
-    for base in ("s3", "s3-tick100"):  # сесії через ліміт CI зливаються в один сценарій
+    for base in ("s3", "s3-tick100", "s3-tick200", "s3-mutex"):  # сесії через ліміт CI зливаються в один сценарій
         ps = parts(base)
         if ps != [base]:
             sums = [r["runs"][q] for q in ps]
@@ -528,7 +528,7 @@ def main_fw(fw):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fw", choices=("lr3", "lr4"))
+    ap.add_argument("--fw", choices=("lr3", "lr4", "lr5"))
     a = ap.parse_args()
     if a.fw:
         main_fw(a.fw)
