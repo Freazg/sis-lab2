@@ -1,0 +1,40 @@
+@startuml servo
+!include style.iuml
+title AO Servo — пріоритет 4, App/servo_ao.c\nвласник TIM3 (ШІМ pan, tilt); TICK кожні 20 мс (FR-03, FR-04, FR-05, FR-07, FR-08)
+
+state servo {
+  servo : MODE [перший] / arm TICK 20 мс; mode; goto_mode()
+  servo : ORIENT / останній нахил; мітка руху для e2e (FR-03)
+  servo : TICK / джитер, STAT servo (holding, capping)
+  servo : PLAY_SAMPLE / ігнорується (запізнілий після виходу з PLAY)
+  servo : CMD [servo pan|tilt] / SERVO; [limits] / LIMITS або ERR,limits
+  servo : ST / SERVO_PAN, SERVO_TILT -> Controller
+  servo : STATUS / + pan, tilt -> Traj
+
+  [*] --> holding
+  state following {
+    following : TICK / follow(): FR-05, обмеження швидкості
+    state recording {
+      recording : TICK / follow(); REC_SAMPLE -> Traj (POST_X, запас 2;\n    нема місця — rec_lost++)
+    }
+  }
+  state holding
+  state playing {
+    playing : entry / PLAY_NEXT -> Traj (перший семпл)
+    playing : PLAY_SAMPLE / next = семпл
+    playing : TICK [have_next] / set_both(next), PLAY_NEXT -> Traj
+  }
+  state capping {
+    capping : збірка APP_CAP=1 (cap pwm)
+    capping : entry / 3 пари кутів по 100 мс; exit / disarm TIMEOUT
+    capping : MODE / mode = режим (застосується після)
+  }
+
+  servo --> following : MODE [LIVE]
+  servo --> recording : MODE [REC]
+  servo --> playing : MODE [PLAY]
+  servo --> holding : MODE [HOLD]
+  servo --> capping : CMD [cap pwm]
+  capping --> servo : TIMEOUT [3-й крок] / CAP,pwm,END; goto_mode()
+}
+@enduml

@@ -1,0 +1,59 @@
+@startuml controller
+!include style.iuml
+title AO Controller — пріоритет 6, App/controller.c\nвласник B1 і LED; режими LIVE / HOLD / REC / PLAY (FR-06)
+
+state active {
+  active : BUTTON / probe REACT, btn_latency, debounce 20 мс,\n    NEXT собі першим у черзі (LIFO)
+  active : TIMEOUT [B1 відпущена 2 опитування] / btn_arm()
+  active : CMD [mode live] -> live; [mode hold] -> hold;\n    [mode rec|play] / target -> starting
+  active : CMD [dump|erase] / ERR,busy
+  active : ST / LED_LIVE, LED_REC, BTN_B1 -> Console
+  active : STATUS / + mode -> Sensor
+  active : PING / ping_t1 (ctxsw)
+
+  [*] --> booting
+  state booting {
+    booting : NEXT / ігнорується
+  }
+  state idle {
+    idle : CMD [dump|erase] / ця сама подія -> Traj
+    state live {
+      live : entry / enter_mode(LIVE)
+    }
+    state hold {
+      hold : entry / enter_mode(HOLD)
+    }
+  }
+  state starting {
+    starting : entry / REC_START або PLAY_START -> Traj
+    starting : NEXT, CMD [mode] / QActive_defer
+    starting : CMD [dump|erase] / ERR,busy (active)
+  }
+  state rec {
+    rec : entry / enter_mode(REC)
+    rec : exit / TRAJ_STOP -> Traj
+  }
+  state play {
+    play : entry / enter_mode(PLAY)
+    play : exit / TRAJ_STOP -> Traj
+  }
+
+  booting --> live : READY / boot = 1
+  live --> hold : NEXT
+  hold --> starting : NEXT / target = REC
+  starting --> rec : TRAJ_READY [REC, ok]
+  starting --> hold : TRAJ_READY [REC, !ok]
+  starting --> play : TRAJ_READY [PLAY, ok]
+  starting --> live : TRAJ_READY [PLAY, !ok]
+  rec --> starting : NEXT / target = PLAY
+  rec --> hold : TRAJ_END
+  play --> live : NEXT
+  play --> hold : TRAJ_END
+}
+
+note bottom of active
+  enter_mode(m): LED (LIVE — зелений, REC — червоний, PLAY — обидва), MODE -> Servo,
+  рядок MODE,m; на першому LIVE — READY -> Console і Sensor; QActive_recall (NEXT або mode,
+  відкладені в starting). Решта подій (TICK, SCN та ін.) — ігноруються в QHsm_top.
+end note
+@enduml

@@ -1,0 +1,37 @@
+@startuml console
+!include style.iuml
+title AO Console — пріоритет 3, App/console.c\nвласник USART2 (консоль) і USART1 (FT232RL); у UART пише лише Console (§4.1)
+
+state console {
+  console : AUX_DONE / FT232RL, ST,dev=SUMMARY; на старті SCAN -> Traj
+  console : initial / BOOT, selftest_begin: MCU, ST -> Sensor
+
+  [*] --> booting
+  state serving {
+    serving : entry / QActive_recall (одна відкладена подія)
+    serving : TEXT / txbuf <- текст; ack = відправник -> sending
+    serving : STATUS / рядок STATUS, cmd_latency -> sending
+    serving : ST / FT232RL: передача USART1 (AUX_DONE)
+    state booting {
+      booting : LINE / QActive_defer (команди — після READY)
+    }
+    state running {
+      running : LINE / cli_parse, execute():\n    команда -> AO-власник (CMD) або звіт -> sending
+    }
+  }
+  state sending {
+    sending : TX_DONE [ack] / TEXT_ACK -> ack (керування потоком dump)
+    sending : TX_DONE [rep] / наступний рядок звіту
+    sending : TEXT, LINE, STATUS, ST, READY / QActive_defer\n    (немає місця — lost_lines або lost_defer)
+  }
+
+  booting --> running : READY / READY
+  serving --> sending : передача txbuf (con_tx_start)
+  sending --> running : TX_DONE [звіт закінчено, booted]
+  sending --> booting : TX_DONE [звіт закінчено, !booted]
+}
+note bottom of console
+  txbuf належить драйверу від con_tx_start до TX_DONE: Console не чекає TXE.
+  Байти кладе переривання USART2, TX_DONE і LINE надсилає хук простою (App/bsp.c).
+end note
+@enduml

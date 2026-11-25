@@ -1,0 +1,71 @@
+@startuml traj
+!include style.iuml
+title AO Traj — пріоритет 2, App/trajectory.c\nвласник SPI1 і W25Q64: запис (FR-07), відтворення (FR-08), dump і erase (FR-09)
+
+state traj {
+  traj : TIMEOUT (POLL) [BUSY і < W25Q_T_SE_MAX] / знову через тік
+  traj : TIMEOUT (POLL) [BUSY знято] / flash_done(): FLASH_READY собі (LIFO)
+  traj : STATUS / + rec -> Console
+  traj : CMD [fault powerloss] / FAULT,powerloss_armed
+  traj : CMD [dump|erase] / ERR,busy
+  traj : ST, REC_START, PLAY_START, CMD [cap spi] / QActive_defer
+  traj : TEXT_ACK, OP_TIMEOUT, REC_SAMPLE, PLAY_NEXT, TRAJ_STOP /\n    ігноруються (запізнілі)
+
+  [*] --> idle
+  state idle {
+    idle : entry / recall_all
+    idle : REC_START [помилка стирання] / ERR,flash_erase, TRAJ_READY(!ok)
+    idle : PLAY_START [траєкторії немає] / ERR,no_trajectory, TRAJ_READY(!ok)
+  }
+  state rec {
+    rec : REC_SAMPLE / у сторінку; повна -> flash_start (програмування)
+    rec : TRAJ_STOP [програмування триває] / QActive_defer
+    rec : FLASH_READY / [powerloss] reset; recall_all
+    rec : exit / REC,DONE
+    state rec_starting
+    state rec_on {
+      rec_on : FLASH_READY [межа сектора] / flash_start (стирання);\n    [флеш заповнена] TRAJ_END -> Controller
+    }
+    state rec_closing
+  }
+  state play {
+    play : PLAY_NEXT / наступний семпл -> Servo (PLAY_SAMPLE);\n    [кінець] TRAJ_END -> Controller
+  }
+  state op {
+    op : entry / arm OP_TIMEOUT (TRAJ_OP_TIMEOUT_MS)
+    op : exit / disarm OP_TIMEOUT
+    op : OP_TIMEOUT / ERR,timeout,op=...
+    state walking {
+      walking : entry / FLASH_READY собі (LIFO)
+      walking : FLASH_READY / walk_page(): scan або dump
+      walking : TEXT_ACK, TIMEOUT / наступна порція DUMP
+    }
+    state erasing {
+      erasing : entry, FLASH_READY / наступний сектор: flash_start
+    }
+  }
+  state aborting
+  state job {
+    job : entry / FLASH_READY собі (LIFO)
+    job : FLASH_READY / крок самотесту W25Q64 (cap spi)
+  }
+
+  idle --> walking : SCAN / kind = scan
+  idle --> walking : CMD [dump] / kind = dump
+  idle --> erasing : CMD [erase]
+  idle --> rec_starting : REC_START / flash_start (стирання 1-го сектора)
+  idle --> play : PLAY_START [перша сторінка] / TRAJ_READY(ok)
+  idle --> job : ST / клон ланцюжка
+  rec_starting --> rec_on : FLASH_READY / TRAJ_READY(REC, ok)
+  rec_on --> rec_closing : TRAJ_STOP [неповна сторінка] / flash_start
+  rec_on --> idle : TRAJ_STOP [сторінка порожня]
+  rec_closing --> idle : FLASH_READY
+  play --> idle : TRAJ_STOP / PLAY,DONE
+  walking --> idle : FLASH_READY [сторінок більше немає] /\n    DUMP,END або TRAJ і READY -> Controller
+  erasing --> idle : FLASH_READY [16 секторів] / ERASE,DONE
+  op --> aborting : OP_TIMEOUT [флеш зайнята]
+  op --> idle : OP_TIMEOUT [флеш вільна]
+  aborting --> idle : FLASH_READY
+  job --> idle : FLASH_READY [останній крок]
+}
+@enduml
