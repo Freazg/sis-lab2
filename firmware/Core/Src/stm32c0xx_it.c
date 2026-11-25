@@ -205,15 +205,11 @@ void EXTI4_15_IRQHandler(void)
   /* USER CODE END EXTI4_15_IRQn 0 */
 }
 
-/** USART2 (ST-LINK VCP): прийом команд і передача буфера Console. */
+/** USART2 (ST-LINK VCP): прийом команд. */
 void USART2_IRQHandler(void)
 {
   /* USER CODE BEGIN USART2_IRQn 0 */
-  /* Ядро і QP — лише коли є подія: кінець рядка або кінець передачі. Виклик на кожен байт (≈ 11 тис./с під час
-   * друку) у моделі Wokwi забирав процесор у Sensor: i2c_read до 7,7 мс (журнал проблем ЛР5) */
-  bool ev = platform_con_rx_isr();
-  ev |= platform_con_tx_isr();
-  if (!ev)
+  if (!platform_con_rx_isr())
   {
     return;
   }

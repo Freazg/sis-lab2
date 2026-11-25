@@ -141,10 +141,16 @@ void bsp_con_from_isr(void)
       }
     }
   }
-  if (platform_con_tx_take_done()) {
-    QACTIVE_POST_FROM_ISR(AO_Console, &txDoneEvt, &woken, NULL);
-  }
   portYIELD_FROM_ISR(woken);
+}
+
+/** Простій: наступний байт консолі в USART2, якщо TDR вільний (platform.c, чому без переривань). Контекст задачі
+ *  IDLE — тож TX_DONE задачним QACTIVE_POST, без очікування */
+void vApplicationIdleHook(void)
+{
+  if (platform_con_tx_poll()) {
+    QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
+  }
 }
 
 void bsp_aux_from_isr(void)

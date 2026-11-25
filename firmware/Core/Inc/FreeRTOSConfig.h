@@ -33,7 +33,7 @@ extern void bsp_trace_queue_rx(const void *q, unsigned waiting);
 #endif
 #define configTICK_RATE_HZ                      RTOS_TICK_HZ
 #define configMAX_PRIORITIES                    7   /* 0 idle, 1…6 — AO (QF_MAX_ACTIVE = 6, App/qp_config.h), як у ЛР4 */
-#define configMINIMAL_STACK_SIZE                64  /* слів; стек idle, виміряно командою stack */
+#define configMINIMAL_STACK_SIZE                112 /* слів; стек idle: у ЛР5 хук простою передає байти консолі і кличе QACTIVE_POST */
 #define configMAX_TASK_NAME_LEN                 8
 #define configTICK_TYPE_WIDTH_IN_BITS           TICK_TYPE_WIDTH_32_BITS
 #define configIDLE_SHOULD_YIELD                 1
@@ -63,7 +63,7 @@ extern void bsp_trace_queue_rx(const void *q, unsigned waiting);
 #endif
 #define configCHECK_FOR_STACK_OVERFLOW          RTOS_STACK_CHECK
 #define configUSE_MALLOC_FAILED_HOOK            0   /* malloc ядро не викликає */
-#define configUSE_IDLE_HOOK                     0
+#define configUSE_IDLE_HOOK                     1   /* ЛР5: передача консолі (App/bsp.c) */
 #define configUSE_TICK_HOOK                     1   /* часові події QP (QTIMEEVT_TICK_FROM_ISR) і вікно завантаження CPU */
 #define configGENERATE_RUN_TIME_STATS           1
 #define configUSE_TRACE_FACILITY                0   /* TASKS і STACK — по дескрипторах задач (App/bsp.c), флеш */

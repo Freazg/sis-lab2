@@ -12,9 +12,10 @@
 Запуск:  python3 tools/run_scenarios.py [ім'я ...]     без імен — усі, крім long.
 Випадкові моменти натискань задані фіксованим зерном: той самий сценарій можна повторити в ЛР4.
 
-ЛР4 (методичка §7.1: обидві прошивки на тому самому стенді в один день):
+ЛР4–ЛР5 (методичка ЛР5 §9.1: три прошивки на тому самому стенді в один день):
   python3 tools/run_scenarios.py --fw lr3 [ім'я ...]   прошивка з тегу lab3 (worktree build-lr3/)
-  python3 tools/run_scenarios.py --fw lr4 [ім'я ...]   поточна прошивка на FreeRTOS
+  python3 tools/run_scenarios.py --fw lr4 [ім'я ...]   прошивка з тегу lab4 (worktree build-lr4/), FreeRTOS
+  python3 tools/run_scenarios.py --fw lr5 [ім'я ...]   поточна прошивка: QP/C на FreeRTOS
 Логи — docs/metrics/runs-<fw>/, записи — docs/captures/cmp/<fw>-<ім'я>.vcd. Сценарії ОС (§7.2) — лише
 lr4, частина з них потребує окремої збірки (VARIANTS). До і після вікна вимірювання lr4 друкує tasks:
 run-time stats за сценарій — різниця двох знімків; вікно вимірювання від цього не змінюється.
@@ -47,7 +48,8 @@ BASE_CHANNELS = ["BTN", "P_REACT", "P_IMU", "P_PWM", "P_LONG", "PWM_PAN", "MARK"
 SEED = 3
 FW = "lr3"  # яку прошивку проганяємо: впливає лише на кроки os_* поза вікном вимірювання
 
-# Варіанти збірки ЛР4 для сценаріїв ОС (методичка §7.2): ім'я -> RTOS_DEFS
+# Варіанти збірки для сценаріїв ОС: ім'я -> RTOS_DEFS. ЛР4 (§7.2) — з тегу lab4, ЛР5 (§9.2–9.3) — поточне дерево
+VARIANTS_LR5 = {}
 VARIANTS = {
     "faults": "-DRTOS_FAULTS=1 -DAPP_CAP=0",
     "tick100": "-DRTOS_TICK_HZ=100",
@@ -97,14 +99,17 @@ def start():
 
 def os_snapshot():
     """Знімок run-time stats (ЛР4, команда tasks). У прошивки ЛР3 команди немає — крок пропускається."""
-    return cmd("tasks") + wait("TASKS,END") + delay(10) if FW == "lr4" else []
+    return cmd("tasks") + wait("TASKS,END") + delay(10) if FW in ("lr4", "lr5") else []
 
 
 def os_report():
     """Після вікна вимірювання: run-time stats, запас стека кожної задачі, heap ОС (§6.2–6.4)."""
-    if FW != "lr4":
+    if FW not in ("lr4", "lr5"):
         return []
-    return os_snapshot() + cmd("stack") + wait("task=MSP") + delay(10) + cmd("heap") + wait("HEAP") + delay(10)
+    steps = os_snapshot() + cmd("stack") + wait("task=MSP") + delay(10) + cmd("heap") + wait("HEAP") + delay(10)
+    if FW == "lr5":  # ЛР5 §8.4: заповненість черг AO, пулів і черг відкладених подій
+        steps += cmd("qstat") + wait("LOST lines") + delay(10)
+    return steps
 
 
 def begin_measure():
@@ -476,22 +481,25 @@ BUILT = set()  # (прошивка, варіант), зібрані в цьом�
 
 
 def elf_for(variant):
-    """ELF прошивки: lr3 — з тегу lab3 (git worktree build-lr3/), lr4 — поточна або варіант із VARIANTS."""
-    if FW == "lr3":
-        wt = ROOT / "build-lr3"
+    """ELF прошивки: lr3, lr4 — з тегів lab3, lab4 (git worktree build-lr3/, build-lr4/), lr5 — поточне дерево.
+    variant — збірка для сценарію ОС (VARIANTS для lr4, VARIANTS_LR5 для lr5)."""
+    if FW in ("lr3", "lr4"):
+        wt = ROOT / f"build-{FW}"
+        tag = "lab3" if FW == "lr3" else "lab4"
         if not wt.exists():
-            subprocess.run(["git", "worktree", "add", "--detach", str(wt), "refs/tags/lab3"], cwd=ROOT, check=True)
-        build, defs, git = wt / "firmware" / "build", "", "lab3"
-        cwd = wt
+            subprocess.run(["git", "worktree", "add", "--detach", str(wt), f"refs/tags/{tag}"], cwd=ROOT, check=True)
+            subprocess.run(["git", "submodule", "update", "--init"], cwd=wt, check=True)
+        build = wt / "firmware" / (f"build-{variant}" if variant else "build")
+        defs, git, cwd = VARIANTS.get(variant, "") if FW == "lr4" else "", tag + (f"-{variant}" if variant else ""), wt
     else:
         build = ROOT / "firmware" / (f"build-{variant}" if variant else "build")
-        defs, cwd = VARIANTS.get(variant, ""), ROOT
+        defs, cwd = VARIANTS_LR5.get(variant, ""), ROOT
         git = subprocess.run(["git", "rev-parse", "--short=8", "HEAD"], cwd=ROOT, capture_output=True,
                              text=True).stdout.strip() + (f"-{variant}" if variant else "")
     if (FW, variant) in BUILT:
         return build / "firmware.elf"
     BUILT.add((FW, variant))
-    if FW == "lr4":
+    if FW != "lr3":
         shutil.rmtree(build, ignore_errors=True)  # make не стежить за GIT_HASH: лише чиста збірка дає правильний хеш у логах
     uid = f"{subprocess.check_output(['id', '-u']).decode().strip()}:{subprocess.check_output(['id', '-g']).decode().strip()}"
     subprocess.run(["docker", "run", "--rm", "-v", f"{cwd}:/workspace", "-w", "/workspace", "--user", uid,
@@ -535,7 +543,7 @@ def run(name):
 def main(argv):
     global FW, SCN, RUNS, VCD
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fw", choices=("lr3", "lr4"), help="ЛР4: яку прошивку проганяти")
+    ap.add_argument("--fw", choices=("lr3", "lr4", "lr5"), help="яку прошивку проганяти (ЛР4–ЛР5)")
     ap.add_argument("names", nargs="*")
     a = ap.parse_args(argv)
     if a.fw:  # ЛР4: логи обох прошивок поруч; без --fw — як у ЛР3

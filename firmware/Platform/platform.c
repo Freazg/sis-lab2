@@ -402,9 +402,9 @@ bool platform_con_rx_isr(void)
       eol_t[eol_head] = platform_cycles();
       eol_head = (uint8_t)((eol_head + 1u) & (EOL_FIFO - 1u));
     }
-    eol = b == '\n' || b == '\r';
+    eol = true;
   }
-  return eol; /* ЛР5: ядро і QP — лише на кінець рядка, а не на кожен байт */
+  return eol; /* прийнято байт: кільце розбирає BSP */
 }
 
 bool platform_rx_eol_take(uint32_t *t_cycles)
@@ -455,6 +455,10 @@ static void tx_start(USART_TypeDef *u, uart_tx_t *t, const char *s, size_t len)
 
 static bool tx_isr(USART_TypeDef *u, uart_tx_t *t)
 {
+  if (t->n == 0u) { /* TXEIE повернуто після прийому I2C, коли передача вже закінчилась */
+    u->CR1 &= ~USART_CR1_TXEIE_TXFNFIE;
+    return false;
+  }
   if ((u->CR1 & USART_CR1_TXEIE_TXFNFIE) && (u->ISR & USART_ISR_TXE_TXFNF)) {
     u->TDR = (uint8_t)*t->p++;
     if (--t->n == 0u) {
@@ -475,12 +479,31 @@ static bool tx_take_done(uart_tx_t *t)
   return true;
 }
 
-void platform_con_tx_start(const char *s, size_t len) { tx_start(USART2, &con_tx, s, len); }
-void platform_con_tx_abort(void) { USART2->CR1 &= ~USART_CR1_TXEIE_TXFNFIE; }
+/*
+ * Передача консолі — без переривань: байт у TDR кладе хук простою FreeRTOS (platform_con_tx_poll), тобто лише
+ * тоді, коли всі AO чекають подій. Причина — стенд Wokwi: DMA для STM32C031 не реалізовано (docs.wokwi.com,
+ * board-st-nucleo-c031c6), а модель I2C не розтягує SCL, і переривання передачі на кожен байт губили байти
+ * MPU-6050: 83 з 94 збійних відліків припадали на передачу (журнал проблем ЛР5). Як у ЛР4, друк іде лише в
+ * процесорний час, який лишився від задач із вищим пріоритетом.
+ */
+void platform_con_tx_start(const char *s, size_t len)
+{
+  con_tx.p = s;
+  con_tx.n = (uint16_t)len; /* після p: хук простою читає n першим */
+}
+
+bool platform_con_tx_poll(void)
+{
+  if (con_tx.n == 0u || (USART2->ISR & USART_ISR_TXE_TXFNF) == 0u) {
+    return false;
+  }
+  USART2->TDR = (uint8_t)*con_tx.p++;
+  return --con_tx.n == 0u; /* останній байт — у TDR: буфер вільний */
+}
+
+void platform_con_tx_abort(void) { con_tx.n = 0; }
 void platform_aux_tx_start(const char *s, size_t len) { tx_start(USART1, &aux_tx, s, len); }
-bool platform_con_tx_isr(void) { return tx_isr(USART2, &con_tx); }
 bool platform_aux_tx_isr(void) { return tx_isr(USART1, &aux_tx); }
-bool platform_con_tx_take_done(void) { return tx_take_done(&con_tx); }
 bool platform_aux_tx_take_done(void) { return tx_take_done(&aux_tx); }
 
 void platform_aux_start_irq(void)
