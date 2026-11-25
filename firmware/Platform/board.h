@@ -14,7 +14,7 @@
 #include "stm32c0xx_hal.h"
 
 #define BOARD_NAME "NUCLEO-C031C6"
-#define FW_VERSION "lr4-1.0"
+#define FW_VERSION "lr5-1.0"
 
 /* ---- Тактування --------------------------------------------------------- */
 #define BOARD_SYSCLK_HZ  48000000u /* HSI48 / HSIDIV=1; FLASH latency 1 WS (RM0490 Table 14 p.59) */
