@@ -43,7 +43,8 @@ typedef struct {
   StEvt *st; /* самотест: чекає FT232RL */
 #if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
   uint8_t inv_kind; /* 1 — fault invmutex, 0 — fault invsem */
-  uint8_t hog;      /* скільки ще кроків по 1 мс роботи середнього пріоритету */
+  uint16_t hog;     /* кроків роботи середнього пріоритету */
+  uint32_t hog_t0;  /* мкс: початок роботи середнього пріоритету */
 #endif
 } Console;
 
@@ -500,21 +501,27 @@ static QState Console_console(Console *const me, QEvt const *const e)
       StampEvt *ev = Q_NEW(StampEvt, INV_SIG);
       ev->t = me->inv_kind;
       QACTIVE_POST(AO_Sensor, &ev->super, &me->super);
-      me->hog = SCN_INV_MEDIUM_MS;
+      me->hog = 0;
+      me->hog_t0 = me->hw->micros();
       QACTIVE_POST(&me->super, &hogEvt, &me->super);
       return Q_HANDLED();
     }
-    case HOG_SIG: /* 1 мс роботи без блокування; кроки — подіями собі: RTC-крок короткий, але процесор зайнятий */
-      bsp_scn_busy(1000u);
-      if (--me->hog != 0u) {
+    case HOG_SIG: { /* SCN_INV_MEDIUM_MS за годинником, як log у ЛР4, кроками ≤ 1 мс подіями собі: RTC-крок
+                     * короткий, але процесор зайнятий. Старші AO (Sensor, Servo) витісняють кроки, як і в ЛР4 */
+      uint32_t done = me->hw->micros() - me->hog_t0;
+      if (done < SCN_INV_MEDIUM_MS * 1000u) {
+        uint32_t left = SCN_INV_MEDIUM_MS * 1000u - done;
+        bsp_scn_busy(left < 1000u ? left : 1000u);
+        me->hog++;
         QACTIVE_POST(&me->super, &hogEvt, &me->super);
+        return Q_HANDLED();
       }
 #if APP_SCN == SCN_FAULTS
-      else {
-        bsp_scn_prio(AO_Traj, PRIO_TRAJ);
-      }
+      bsp_scn_prio(AO_Traj, PRIO_TRAJ);
 #endif
+      ao_print(&me->super, "HOG,steps=%u,us=%lu\r\n", me->hog, (unsigned long)done);
       return Q_HANDLED();
+    }
 #endif
     default:
       break;

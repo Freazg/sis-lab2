@@ -212,7 +212,12 @@ void vApplicationTickHook(void)
 /* ---- Переривання -> події (лише FromISR, кожне закінчується portYIELD_FROM_ISR, §5.9) ---------- */
 static QEvt const txDoneEvt = QEVT_INITIALIZER(TX_DONE_SIG);
 static QEvt const auxDoneEvt = QEVT_INITIALIZER(AUX_DONE_SIG);
-static cli_reader_t l_rx; /* рядок збирає ISR; у Console він приходить копією в LineEvt */
+/* Рядок команди збирається прямо в LineEvt: подія береться з пулу на першому символі, символи пишуться в неї, на
+ * кінці рядка вона йде Console. Так жодне переривання не робить і Q_NEW, і post разом: у Wokwi це 76 + 76 мкс,
+ * довше за байт I2C (≈ 90 мкс), а модель I2C не розтягує SCL — байт MPU-6050 губився (журнал проблем ЛР5) */
+static LineEvt *l_line; /* рядок, що збирається; NULL — між рядками */
+static uint8_t l_len;
+static uint8_t l_drop; /* пул вичерпано на початку рядка: решта рядка відкидається */
 
 void bsp_btn_from_isr(void)
 {
@@ -235,22 +240,35 @@ void bsp_con_from_isr(void)
   int c;
   while ((c = platform_con_getc()) >= 0) {
     uint32_t t_eol = 0;
-    bool stamped = c == '\n' && platform_rx_eol_take(&t_eol);
-    if (cli_feed(&l_rx, (char)c)) {
-      LineEvt *l;
-      Q_NEW_X_FROM_ISR(l, LineEvt, 1U, LINE_SIG);
-      if (l == NULL) {
+    bool stamped = c == '\n' && platform_rx_eol_take(&t_eol); /* мітку '\n' забрати завжди: FIFO міток */
+    if (c == '\r' || c == '\n') { /* кінець рядка; порожній рядок і друга половина "\r\n" — без події */
+      if (l_line != NULL) {
+        l_line->s[l_len] = '\0';
+        l_line->stamped = stamped;
+        l_line->t_eol = t_eol;
+        if (!QACTIVE_POST_X_FROM_ISR(AO_Console, &l_line->super, 1U, &woken, NULL)) {
+          g_meas.lost_lines++;
+        }
+        l_line = NULL;
+      }
+      l_drop = 0;
+      continue;
+    }
+    if (l_line == NULL && !l_drop) {
+      Q_NEW_X_FROM_ISR(l_line, LineEvt, 1U, LINE_SIG);
+      if (l_line == NULL) {
         g_meas.lost_lines++; /* §9.3.4: потік рядків швидший за Console — втрата з лічильником */
+        l_drop = 1;
         continue;
       }
-      for (unsigned i = 0; i < sizeof l->s; i++) {
-        l->s[i] = l_rx.buf[i];
-      }
-      l->overflow = l_rx.overflow;
-      l->stamped = stamped;
-      l->t_eol = t_eol;
-      if (!QACTIVE_POST_X_FROM_ISR(AO_Console, &l->super, 1U, &woken, NULL)) {
-        g_meas.lost_lines++;
+      l_len = 0;
+      l_line->overflow = 0;
+    }
+    if (l_line != NULL) {
+      if (l_len + 1u < sizeof l_line->s) {
+        l_line->s[l_len++] = (char)c;
+      } else {
+        l_line->overflow = 1; /* як cli_feed: задовгий рядок — ERR,unknown_command */
       }
     }
   }

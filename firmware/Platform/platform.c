@@ -402,9 +402,9 @@ bool platform_con_rx_isr(void)
       eol_t[eol_head] = platform_cycles();
       eol_head = (uint8_t)((eol_head + 1u) & (EOL_FIFO - 1u));
     }
-    eol = true;
+    eol = true; /* кожен байт: подію рядка BSP бере з пулу на першому символі, а не на кінці (bsp.c) */
   }
-  return eol; /* прийнято байт: кільце розбирає BSP */
+  return eol;
 }
 
 bool platform_rx_eol_take(uint32_t *t_cycles)
