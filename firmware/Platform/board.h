@@ -115,7 +115,24 @@ extern I2C_HandleTypeDef  hi2c1;
 extern SPI_HandleTypeDef  hspi1;
 extern TIM_HandleTypeDef  htim3;
 
-/** Те саме, що HAL_GPIO_Init, на регістрах (ЛР4: флеш під ядро ОС). */
-void board_gpio_init(GPIO_TypeDef *port, const GPIO_InitTypeDef *g);
+/*
+ * Налаштування виводу одним 16-бітним словом: порт (A=0, B=1, C=2), номер, MODER, OTYPER, OSPEEDR, PUPDR,
+ * AFR — ті самі поля, що GPIO_InitTypeDef у HAL_GPIO_Init (RM0490 §7.4). ЛР5: таблиця замість
+ * виклику на кожен вивід — флеш під QP (docs/qp-design.md).
+ */
+#define PIN_IN   0u
+#define PIN_OUT  1u
+#define PIN_AF   2u
+#define PIN_PP   0u
+#define PIN_OD   1u
+#define PIN_CFG(port_, pin_, mode_, otype_, speed_, pull_, af_)                                            \
+  (uint16_t)(((port_) << 14) | ((pin_) << 10) | ((mode_) << 8) | ((otype_) << 7) | ((speed_) << 5) |     \
+             ((pull_) << 3) | (af_))
+#define PORT_A 0u
+#define PORT_B 1u
+#define PORT_C 2u
+
+#define BOARD_DIM(a_) (sizeof(a_) / sizeof((a_)[0]))
+void board_pins(const uint16_t *cfg, unsigned n);
 
 #endif /* BOARD_H */

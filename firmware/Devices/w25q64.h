@@ -7,6 +7,7 @@
 #ifndef W25Q64_H
 #define W25Q64_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -59,5 +60,10 @@ dev_status_t w25q64_page_program(w25q64_t *dev, uint32_t addr, const uint8_t *da
 
 /** WREN -> 20h + адреса -> очікування BUSY (≤ tSE max). */
 dev_status_t w25q64_sector_erase(w25q64_t *dev, uint32_t addr);
+
+/* Без очікування BUSY (ЛР5): AO-власник опитує w25q64_busy() часовою подією, а не циклом */
+dev_status_t w25q64_page_program_start(w25q64_t *dev, uint32_t addr, const uint8_t *data, size_t len);
+dev_status_t w25q64_sector_erase_start(w25q64_t *dev, uint32_t addr);
+dev_status_t w25q64_busy(w25q64_t *dev, bool *busy);
 
 #endif /* W25Q64_H */

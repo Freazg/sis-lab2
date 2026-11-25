@@ -103,7 +103,7 @@ dev_status_t w25q64_read(w25q64_t *dev, uint32_t addr, uint8_t *buf, size_t len)
   return command(dev, hdr, sizeof hdr, NULL, buf, len);
 }
 
-dev_status_t w25q64_page_program(w25q64_t *dev, uint32_t addr, const uint8_t *data, size_t len)
+dev_status_t w25q64_page_program_start(w25q64_t *dev, uint32_t addr, const uint8_t *data, size_t len)
 {
   if (data == NULL || len == 0 || len > W25Q_PAGE_SIZE ||
       (addr % W25Q_PAGE_SIZE) + len > W25Q_PAGE_SIZE || addr + len > W25Q64_SIZE) {
@@ -115,14 +115,16 @@ dev_status_t w25q64_page_program(w25q64_t *dev, uint32_t addr, const uint8_t *da
   }
   uint8_t hdr[4] = { W25Q_CMD_PAGE_PROGRAM, 0, 0, 0 };
   addr24(&hdr[1], addr);
-  st = command(dev, hdr, sizeof hdr, data, NULL, len);
-  if (st != DEV_OK) {
-    return st;
-  }
-  return w25q64_wait_ready(dev, W25Q_T_PP_MAX_MS);
+  return command(dev, hdr, sizeof hdr, data, NULL, len);
 }
 
-dev_status_t w25q64_sector_erase(w25q64_t *dev, uint32_t addr)
+dev_status_t w25q64_page_program(w25q64_t *dev, uint32_t addr, const uint8_t *data, size_t len)
+{
+  dev_status_t st = w25q64_page_program_start(dev, addr, data, len);
+  return st == DEV_OK ? w25q64_wait_ready(dev, W25Q_T_PP_MAX_MS) : st;
+}
+
+dev_status_t w25q64_sector_erase_start(w25q64_t *dev, uint32_t addr)
 {
   if (addr >= W25Q64_SIZE) {
     return DEV_ERR_PARAM;
@@ -133,9 +135,19 @@ dev_status_t w25q64_sector_erase(w25q64_t *dev, uint32_t addr)
   }
   uint8_t hdr[4] = { W25Q_CMD_SECTOR_ERASE, 0, 0, 0 };
   addr24(&hdr[1], addr & ~(W25Q_SECTOR_SIZE - 1u));
-  st = command(dev, hdr, sizeof hdr, NULL, NULL, 0);
-  if (st != DEV_OK) {
-    return st;
-  }
-  return w25q64_wait_ready(dev, W25Q_T_SE_MAX_MS);
+  return command(dev, hdr, sizeof hdr, NULL, NULL, 0);
+}
+
+dev_status_t w25q64_sector_erase(w25q64_t *dev, uint32_t addr)
+{
+  dev_status_t st = w25q64_sector_erase_start(dev, addr);
+  return st == DEV_OK ? w25q64_wait_ready(dev, W25Q_T_SE_MAX_MS) : st;
+}
+
+dev_status_t w25q64_busy(w25q64_t *dev, bool *busy)
+{
+  uint8_t sr1 = 0;
+  dev_status_t st = w25q64_read_sr1(dev, &sr1);
+  *busy = (sr1 & W25Q_SR1_BUSY) != 0u;
+  return st;
 }

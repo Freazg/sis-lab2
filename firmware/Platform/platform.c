@@ -209,14 +209,10 @@ void platform_i2c_recover(void)
   /* Скидання лише PE не допомагає, коли обмін обірвався посередині: контролер тримає BUSY
    * (сценарій 6.2.4). Повна процедура: відпустити ведений дев'ятьма тактами SCL (UM10204 §3.1.16),
    * STOP, скинути блок через RCC, ініціалізувати заново. */
-  GPIO_InitTypeDef g = { 0 };
+  static const uint16_t gpio[] = { PIN_CFG(PORT_B, 8, PIN_OUT, PIN_OD, 0, 1, 0), PIN_CFG(PORT_B, 9, PIN_OUT, PIN_OD, 0, 1, 0) };
   I2C1->CR1 = 0;
-  g.Mode = GPIO_MODE_OUTPUT_OD;
-  g.Pull = GPIO_PULLUP;
-  g.Speed = GPIO_SPEED_FREQ_LOW;
-  g.Pin = I2C_SCL_PIN | I2C_SDA_PIN;
   HAL_GPIO_WritePin(I2C_SCL_PORT, I2C_SCL_PIN | I2C_SDA_PIN, GPIO_PIN_SET);
-  board_gpio_init(I2C_SCL_PORT, &g);
+  board_pins(gpio, BOARD_DIM(gpio));
   for (int i = 0; i < 9; i++) {
     HAL_GPIO_WritePin(I2C_SCL_PORT, I2C_SCL_PIN, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(I2C_SCL_PORT, I2C_SCL_PIN, GPIO_PIN_SET);
@@ -385,9 +381,10 @@ void platform_con_start_rx(void)
   HAL_NVIC_EnableIRQ(USART2_IRQn);
 }
 
-void platform_con_rx_isr(void)
+bool platform_con_rx_isr(void)
 {
   USART_TypeDef *u = USART2;
+  bool eol = false;
   if (u->ISR & USART_ISR_ORE) {
     u->ICR = USART_ICR_ORECF;
     con_rx_dropped++;
@@ -405,7 +402,9 @@ void platform_con_rx_isr(void)
       eol_t[eol_head] = platform_cycles();
       eol_head = (uint8_t)((eol_head + 1u) & (EOL_FIFO - 1u));
     }
+    eol = b == '\n' || b == '\r';
   }
+  return eol; /* ЛР5: ядро і QP — лише на кінець рядка, а не на кожен байт */
 }
 
 bool platform_rx_eol_take(uint32_t *t_cycles)
@@ -433,6 +432,61 @@ int platform_con_getc(void)
 dev_status_t platform_aux_write(const char *s, size_t len)
 {
   return uart_tx(USART1, s, len);
+}
+
+/* Передача на перериваннях (ЛР5): буфер належить драйверу від tx_start до «готово». «Готово» — останній байт
+ * передано в TDR (TXE): буфер уже вільний, а наступна передача почнеться лише на TXE, тож байти не губляться.
+ * Варіант із чеканням TC у моделі Wokwi губив два останні байти (\r\n), коли наступна передача йшла одразу
+ * (журнал проблем ЛР5). Рядок у лінії закінчується через ≤ 2 байти (≈ 174 мкс) після «готово». */
+typedef struct {
+  const char *p;
+  volatile uint16_t n;
+  volatile uint8_t done;
+} uart_tx_t;
+static uart_tx_t con_tx, aux_tx;
+
+static void tx_start(USART_TypeDef *u, uart_tx_t *t, const char *s, size_t len)
+{
+  t->p = s;
+  t->n = (uint16_t)len;
+  t->done = 0;
+  u->CR1 |= USART_CR1_TXEIE_TXFNFIE;
+}
+
+static bool tx_isr(USART_TypeDef *u, uart_tx_t *t)
+{
+  if ((u->CR1 & USART_CR1_TXEIE_TXFNFIE) && (u->ISR & USART_ISR_TXE_TXFNF)) {
+    u->TDR = (uint8_t)*t->p++;
+    if (--t->n == 0u) {
+      u->CR1 &= ~USART_CR1_TXEIE_TXFNFIE;
+      t->done = 1;
+      return true;
+    }
+  }
+  return false;
+}
+
+static bool tx_take_done(uart_tx_t *t)
+{
+  if (!t->done) {
+    return false;
+  }
+  t->done = 0;
+  return true;
+}
+
+void platform_con_tx_start(const char *s, size_t len) { tx_start(USART2, &con_tx, s, len); }
+void platform_con_tx_abort(void) { USART2->CR1 &= ~USART_CR1_TXEIE_TXFNFIE; }
+void platform_aux_tx_start(const char *s, size_t len) { tx_start(USART1, &aux_tx, s, len); }
+bool platform_con_tx_isr(void) { return tx_isr(USART2, &con_tx); }
+bool platform_aux_tx_isr(void) { return tx_isr(USART1, &aux_tx); }
+bool platform_con_tx_take_done(void) { return tx_take_done(&con_tx); }
+bool platform_aux_tx_take_done(void) { return tx_take_done(&aux_tx); }
+
+void platform_aux_start_irq(void)
+{
+  HAL_NVIC_SetPriority(USART1_IRQn, 2, 0);
+  HAL_NVIC_EnableIRQ(USART1_IRQn);
 }
 
 uint32_t platform_sysclk_hz(void)
@@ -539,6 +593,17 @@ bool platform_btn_isr(void)
     }
   }
   return false;
+}
+
+bool platform_btn_peek(uint32_t *t_cycles)
+{
+  *t_cycles = btn_stamp;
+  return btn_pending != 0u;
+}
+
+void platform_btn_arm(void)
+{
+  btn_pending = 0; /* наступний спад знову дасть подію */
 }
 
 bool platform_btn_take(uint32_t *t_cycles)

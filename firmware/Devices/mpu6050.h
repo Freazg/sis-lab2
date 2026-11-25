@@ -30,6 +30,8 @@
 #define MPU6050_GYRO_LSB_PER_DPS_X10 1310  /* [PS] §6.1 p.12, FS_SEL=0: 131 LSB/(°/s) */
 #define MPU6050_BURST_LEN            14u   /* ACCEL(6) + TEMP(2) + GYRO(6), Reg 59..72 */
 
+#define MPU6050_STARTUP_MS 100u /* [PS] §6.3 p.14: start-up time for register R/W, max */
+
 typedef struct {
   int16_t accel[3];
   int16_t temp;
@@ -61,6 +63,10 @@ dev_status_t mpu6050_probe(mpu6050_t *dev, const i2c_bus_t *bus, const dev_time_
  * GYRO_CONFIG = 0 (±250 °/с), ACCEL_CONFIG = 0 (±2 g); контрольне читання PWR_MGMT_1.
  */
 dev_status_t mpu6050_init(mpu6050_t *dev);
+
+/** mpu6050_init без затримки (ЛР5: AO чекає MPU6050_STARTUP_MS часовою подією, а не в драйвері). */
+dev_status_t mpu6050_reset(mpu6050_t *dev);
+dev_status_t mpu6050_configure(mpu6050_t *dev); /**< після reset і MPU6050_STARTUP_MS */
 
 /** Пакетне читання 14 байт з ACCEL_XOUT_H (одна транзакція). */
 dev_status_t mpu6050_read_raw(mpu6050_t *dev, mpu6050_raw_t *raw);

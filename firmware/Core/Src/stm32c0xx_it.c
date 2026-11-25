@@ -8,7 +8,7 @@
 #include "stm32c0xx_it.h"
 /* USER CODE BEGIN Includes */
 #include "platform.h"
-#include "rtos_app.h"
+#include "bsp.h"
 /* USER CODE END Includes */
 
 /* Обробник тіку FreeRTOS: порт ARM_CM0 зібрано з -DSysTick_Handler=xPortSysTickHandler
@@ -23,11 +23,19 @@ void NMI_Handler(void)
   }
 }
 
-void HardFault_Handler(void)
+/** configASSERT (udf) і збої: адреса інструкції — у кадрі винятку на стеку задачі (PSP) або MSP (bsp_hardfault). */
+__attribute__((naked)) void HardFault_Handler(void)
 {
-  while (1)
-  {
-  }
+  __asm volatile(" movs r0, #4          \n"
+                 " mov r1, lr           \n"
+                 " tst r0, r1           \n"
+                 " mrs r0, msp          \n"
+                 " beq 1f               \n"
+                 " mrs r0, psp          \n"
+                 "1:                    \n"
+                 " ldr r2, =bsp_hardfault \n"
+                 " bx r2                \n"
+                 " .ltorg               \n");
 }
 
 #if BOARD_WOKWI
@@ -42,6 +50,7 @@ void HardFault_Handler(void)
  */
 #define WOKWI_DEFER_BTN 0x1u
 #define WOKWI_DEFER_RX  0x2u
+#define WOKWI_DEFER_AUX 0x4u
 static volatile uint32_t wokwi_primask;
 static volatile uint32_t wokwi_ticks_pending;
 static volatile uint32_t wokwi_pendsv_deferred;
@@ -62,11 +71,15 @@ static void wokwi_flush_isr(void)
     wokwi_isr_deferred = 0;
     if (bits & WOKWI_DEFER_BTN)
     {
-      rtos_btn_from_isr();
+      bsp_btn_from_isr();
     }
     if (bits & WOKWI_DEFER_RX)
     {
-      rtos_con_rx_from_isr();
+      bsp_con_from_isr();
+    }
+    if (bits & WOKWI_DEFER_AUX)
+    {
+      bsp_aux_from_isr();
     }
   }
 }
@@ -88,7 +101,7 @@ void wokwi_enable_irq(void)
       wokwi_ticks_pending--;
       uint32_t t0 = platform_cycles();
       xPortSysTickHandler();
-      rtos_tick_cost(platform_cycles() - t0);
+      bsp_tick_cost(platform_cycles() - t0);
     }
     wokwi_flush_isr();
     wokwi_primask = 0; /* ISR між цим рядком і перевіркою циклу вже не відкладаються */
@@ -160,7 +173,7 @@ void SysTick_Handler(void)
 #endif
     uint32_t t0 = platform_cycles();
     xPortSysTickHandler();
-    rtos_tick_cost(platform_cycles() - t0);
+    bsp_tick_cost(platform_cycles() - t0);
 #if BOARD_WOKWI
   } while (wokwi_ticks_pending != 0u && wokwi_ticks_pending-- != 0u);
 #endif
@@ -172,7 +185,7 @@ void TIM14_IRQHandler(void)
   platform_tick_isr();
 }
 
-/** EXTI13 (B1): мітка часу події; вся реакція — у задачі btn. */
+/** EXTI13 (B1): мітка часу події; вся реакція — в AO Controller (подія BUTTON). */
 void EXTI4_15_IRQHandler(void)
 {
   /* USER CODE BEGIN EXTI4_15_IRQn 0 */
@@ -188,21 +201,44 @@ void EXTI4_15_IRQHandler(void)
     return;
   }
 #endif
-  rtos_btn_from_isr(); /* розбудити задачу btn */
+  bsp_btn_from_isr(); /* BUTTON для Controller */
   /* USER CODE END EXTI4_15_IRQn 0 */
 }
 
-/** USART2 (ST-LINK VCP): прийом команд консолі. */
+/** USART2 (ST-LINK VCP): прийом команд і передача буфера Console. */
 void USART2_IRQHandler(void)
 {
   /* USER CODE BEGIN USART2_IRQn 0 */
-  platform_con_rx_isr();
+  /* Ядро і QP — лише коли є подія: кінець рядка або кінець передачі. Виклик на кожен байт (≈ 11 тис./с під час
+   * друку) у моделі Wokwi забирав процесор у Sensor: i2c_read до 7,7 мс (журнал проблем ЛР5) */
+  bool ev = platform_con_rx_isr();
+  ev |= platform_con_tx_isr();
+  if (!ev)
+  {
+    return;
+  }
 #if BOARD_WOKWI
   if (wokwi_defer(WOKWI_DEFER_RX))
   {
     return;
   }
 #endif
-  rtos_con_rx_from_isr(); /* розбудити задачу cli */
+  bsp_con_from_isr(); /* LINE і TX_DONE для Console */
   /* USER CODE END USART2_IRQn 0 */
+}
+
+/** USART1 (FT232RL): передача буфера Console (самотест, cap uart). */
+void USART1_IRQHandler(void)
+{
+  if (!platform_aux_tx_isr())
+  {
+    return;
+  }
+#if BOARD_WOKWI
+  if (wokwi_defer(WOKWI_DEFER_AUX))
+  {
+    return;
+  }
+#endif
+  bsp_aux_from_isr(); /* AUX_DONE для Console */
 }

@@ -1,16 +1,15 @@
 /**
  * @file    FreeRTOSConfig.h
- * @brief   Конфігурація ядра FreeRTOS V11.3.1 (порт GCC/ARM_CM0, heap_4) для STM32C031C6.
+ * @brief   Конфігурація ядра FreeRTOS V11.3.1 (порт GCC/ARM_CM0) для STM32C031C6.
+ *          ЛР5: ядро під QP/C (порт ports/freertos). Відносно ЛР4 змінено лише те, чого вимагає QP
+ *          (методичка ЛР5 §7.5): статичне виділення, trace-макрос черг для QSTAT (§8.4). Heap прибрано: AO, черги і стеки статичні (§4.1 п. 8).
  *          Кожне значення, змінене відносно типового (FreeRTOS/Demo, «Customisation»),
  *          пояснено поруч; зведення — docs/rtos-design.md.
  *
  * Варіанти збірки для сценаріїв методички ЛР4 §7.2 задаються з командного рядка make:
  *   RTOS_TICK_HZ      — частота тіку (§7.2.6), типово 1000
- *   RTOS_HEAP_BYTES   — розмір heap ОС (§7.2.5)
  *   RTOS_STACK_CHECK  — configCHECK_FOR_STACK_OVERFLOW (§7.2.2), типово 2
- *   RTOS_STACK_IMU    — стек задачі imu у словах (§7.2.2), Rtos/rtos_app.c
- *   RTOS_FAULTS=1     — команди fault invmutex|invsem|starve|qflood (§7.2.1, 7.2.3, 7.2.4): у продуктову
- *                       збірку не входять, бо разом з ядром не вміщаються у 32 КБ флеш
+ *   Сценарії ЛР5 §9.2–9.3 задає App/scenario.h (APP_SCN=…), а не цей файл
  */
 #ifndef FREERTOS_CONFIG_H
 #define FREERTOS_CONFIG_H
@@ -20,12 +19,8 @@
 /* Лічильник часу для run-time stats і trace: мкс від скидання (TIM14, Platform/platform.c).
  * DWT CYCCNT на Cortex-M0+ немає (ARMv6-M), тому джерело — апаратний таймер. */
 extern uint32_t platform_micros(void);
-extern void rtos_assert_failed(int line);
-extern void rtos_trace_switched_in(unsigned task_number);
-
-#ifndef RTOS_FAULTS
-#define RTOS_FAULTS                             0
-#endif
+extern void bsp_trace_switched_in(unsigned prio);
+extern void bsp_trace_queue_rx(const void *q, unsigned waiting);
 
 /* ---- Планувальник -------------------------------------------------------- */
 #define configUSE_PREEMPTION                    1
@@ -37,7 +32,7 @@ extern void rtos_trace_switched_in(unsigned task_number);
 #define RTOS_TICK_HZ                            1000
 #endif
 #define configTICK_RATE_HZ                      RTOS_TICK_HZ
-#define configMAX_PRIORITIES                    7   /* 0 idle … 6 btn; більше рівнів — більше списків у RAM */
+#define configMAX_PRIORITIES                    7   /* 0 idle, 1…6 — AO (QF_MAX_ACTIVE = 6, App/qp_config.h), як у ЛР4 */
 #define configMINIMAL_STACK_SIZE                64  /* слів; стек idle, виміряно командою stack */
 #define configMAX_TASK_NAME_LEN                 8
 #define configTICK_TYPE_WIDTH_IN_BITS           TICK_TYPE_WIDTH_32_BITS
@@ -58,42 +53,43 @@ extern void rtos_trace_switched_in(unsigned task_number);
 #define configUSE_CO_ROUTINES                   0
 
 /* ---- Пам'ять -------------------------------------------------------------- */
-#define configSUPPORT_STATIC_ALLOCATION         0
-#define configSUPPORT_DYNAMIC_ALLOCATION        1
-#ifndef RTOS_HEAP_BYTES
-#define RTOS_HEAP_BYTES                         7680
-#endif
-#define configTOTAL_HEAP_SIZE                   RTOS_HEAP_BYTES
-#define configAPPLICATION_ALLOCATED_HEAP        0
+#define configSUPPORT_STATIC_ALLOCATION         1   /* порт QP створює задачі й черги AO статично */
+#define configSUPPORT_DYNAMIC_ALLOCATION        0   /* heap не потрібен: усе статичне (§4.1 п. 8) */
+#define configKERNEL_PROVIDED_STATIC_MEMORY     0   /* пам'ять idle — App/bsp.c */
 
 /* ---- Хуки і діагностика (§4.11) ------------------------------------------ */
 #ifndef RTOS_STACK_CHECK
 #define RTOS_STACK_CHECK                        2
 #endif
 #define configCHECK_FOR_STACK_OVERFLOW          RTOS_STACK_CHECK
-#define configUSE_MALLOC_FAILED_HOOK            1
+#define configUSE_MALLOC_FAILED_HOOK            0   /* malloc ядро не викликає */
 #define configUSE_IDLE_HOOK                     0
-#define configUSE_TICK_HOOK                     1   /* вікно завантаження CPU, 1 с */
+#define configUSE_TICK_HOOK                     1   /* часові події QP (QTIMEEVT_TICK_FROM_ISR) і вікно завантаження CPU */
 #define configGENERATE_RUN_TIME_STATS           1
-#define configUSE_TRACE_FACILITY                1
-#define configUSE_STATS_FORMATTING_FUNCTIONS    1   /* snprintf — власний, Rtos/rtos_app.c */
+#define configUSE_TRACE_FACILITY                0   /* TASKS і STACK — по дескрипторах задач (App/bsp.c), флеш */
+#define configUSE_STATS_FORMATTING_FUNCTIONS    0   /* потребує heap; рядки TASKS у тому самому форматі друкує App/bsp.c */
 #define configRUN_TIME_COUNTER_TYPE             uint32_t /* мкс: переповнення через 71 хв */
 #define portCONFIGURE_TIMER_FOR_RUN_TIME_STATS()    /* TIM14 запущено в HAL_Init() */
 #define portGET_RUN_TIME_COUNTER_VALUE()        platform_micros()
-#define configASSERT(x)                         do { if ((x) == 0) { rtos_assert_failed(__LINE__); } } while (0)
+/* Порушене припущення ядра -> інструкція udf -> HardFault, який друкує адресу перевірки (App/bsp.c). У ЛР4 тут був
+ * виклик з номером рядка; адреса так само вказує місце (addr2line), а кожна перевірка на ~6 Б коротша (флеш під QP) */
+#define configASSERT(x)                         do { if ((x) == 0) { __builtin_trap(); } } while (0)
 
-/* Хронологія задач (§6.5): номер задачі і мітка часу в кільцевий буфер; час idle для завантаження CPU */
+/* Хронологія задач (ЛР5 §8.2): пріоритет задачі на службові піни; час idle для завантаження CPU */
 #if BOARD_WOKWI
 /* Симулятор: вибір наступної задачі в PendSV — під емульованою маскою (Rtos/wokwi/portmacro.h) */
 extern void wokwi_disable_irq(void);
 extern void wokwi_enable_irq(void);
 #define traceTASK_SWITCHED_OUT()                wokwi_disable_irq()
-#define traceTASK_SWITCHED_IN()                 do { rtos_trace_switched_in((unsigned)pxCurrentTCB->uxTaskNumber); \
+#define traceTASK_SWITCHED_IN()                 do { bsp_trace_switched_in((unsigned)pxCurrentTCB->uxPriority); \
                                                      wokwi_enable_irq(); } while (0)
 #define configCHECK_HANDLER_INSTALLATION        0   /* PendSV_Handler — обгортка в Core/Src/stm32c0xx_it.c */
 #else
-#define traceTASK_SWITCHED_IN()                 rtos_trace_switched_in((unsigned)pxCurrentTCB->uxTaskNumber)
+#define traceTASK_SWITCHED_IN()                 bsp_trace_switched_in((unsigned)pxCurrentTCB->uxPriority)
 #endif
+
+/* Найбільша заповненість черги кожного AO (ЛР5 §8.4): у момент, коли задача забирає подію */
+#define traceQUEUE_RECEIVE(pxQueue)             bsp_trace_queue_rx((pxQueue), (unsigned)(pxQueue)->uxMessagesWaiting)
 
 /* ---- Переривання ----------------------------------------------------------- */
 /* Порт ARM_CM0: у Cortex-M0+ немає BASEPRI, критична секція — cpsid i, тобто маскуються всі
@@ -102,8 +98,8 @@ extern void wokwi_enable_irq(void);
 #define configKERNEL_INTERRUPT_PRIORITY         3
 
 /* ---- Набір API ------------------------------------------------------------ */
-#define INCLUDE_vTaskDelay                      1
-#define INCLUDE_xTaskDelayUntil                 1
+#define INCLUDE_vTaskDelay                      1   /* лише сценарій §9.3.2 (блокування в обробнику) */
+#define INCLUDE_xTaskDelayUntil                 0   /* періоди — часові події QP */
 #define INCLUDE_vTaskSuspend                    1   /* portMAX_DELAY = чекати без timeout */
 #define INCLUDE_uxTaskGetStackHighWaterMark     1
 #define INCLUDE_xTaskGetSchedulerState          1

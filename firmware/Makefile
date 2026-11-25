@@ -8,9 +8,10 @@
 #   Drivers/   — CMSIS + HAL від ST (вендорський, не редагується)
 #   Platform/  — адаптація до плати: піни, обгортки шин над HAL
 #   Devices/   — драйвери пристроїв, залежать лише від Devices/bus.h
-#   App/       — прикладна логіка, не знає про HAL і ОС
-#   Rtos/      — задачі FreeRTOS, черги, м'ютекси, хуки (ЛР4)
+#   App/       — активні об'єкти QP/C (ЛР5); FreeRTOS бачить лише App/bsp.c
+#   Rtos/wokwi — емуляція PRIMASK для моделі Cortex-M0+ у Wokwi (ЛР4)
 #   Middlewares/FreeRTOS — ядро FreeRTOS-Kernel V11.3.1 (git submodule), порт GCC/ARM_CM0
+#   Middlewares/qpc      — QP/C 8.1.6 (git submodule, GPLv3), порт ports/freertos (ЛР5)
 #
 # BOARD_TARGET=wokwi  (за замовчуванням) — I2C без repeated START (обмеження моделі Wokwi)
 # BOARD_TARGET=nucleo — реальна плата, HAL_I2C_Mem_Read з repeated START
@@ -21,9 +22,8 @@ BUILD_DIR    = build
 BOARD_TARGET ?= wokwi
 
 DEBUG ?= 1
-OPT   ?= -Os
-# LTO для власного коду і HAL: без нього прошивка з ядром ОС не вміщається у 32 КБ флеш.
-# Ядро FreeRTOS збирається без LTO, щоб map-файл показував внесок tasks.o, queue.o, port.o (§6.5).
+OPT   ?= -Os -fno-inline-functions -fno-inline-small-functions # ЛР5: −224 Б флеш, вбудовування дублювало код
+# LTO для власного коду, HAL, ядра і QP: без нього прошивка не вміщається у 32 КБ флеш.
 LTO   ?= 1
 ifeq ($(LTO),1)
 LTO_FLAGS = -flto
@@ -42,17 +42,21 @@ Core/Src/stm32c0xx_it.c \
 Core/Src/stm32c0xx_hal_msp.c \
 $(wildcard Platform/*.c) \
 $(wildcard Devices/*.c) \
-$(wildcard App/*.c) \
-$(wildcard Rtos/*.c)
+$(wildcard App/*.c)
 
 RTOS_DIR = Middlewares/FreeRTOS
+# QP/C — як у методичці ЛР5 §7.5 п. 2; qf_actq.c не потрібен: черги AO в цьому порті — черги FreeRTOS
+QPC := Middlewares/qpc
+QP_SRCS := qep_hsm.c qep_msm.c qf_act.c qf_defer.c qf_dyn.c \
+        qf_mem.c qf_ps.c qf_qact.c qf_qeq.c qf_qmact.c qf_time.c
 KERNEL_SOURCES = \
 $(RTOS_DIR)/tasks.c \
 $(RTOS_DIR)/queue.c \
 $(RTOS_DIR)/list.c \
-$(RTOS_DIR)/portable/MemMang/heap_4.c \
 $(RTOS_DIR)/portable/GCC/ARM_CM0/port.c \
-$(RTOS_DIR)/portable/GCC/ARM_CM0/portasm.c
+$(RTOS_DIR)/portable/GCC/ARM_CM0/portasm.c \
+$(addprefix $(QPC)/src/qf/,$(QP_SRCS)) \
+$(QPC)/ports/freertos/qf_port.c
 
 VENDOR_SOURCES = \
 Core/Src/system_stm32c0xx.c \
@@ -107,8 +111,9 @@ C_INCLUDES = $(WOKWI_INC) \
 -IPlatform \
 -IDevices \
 -IApp \
--IRtos \
 -I$(RTOS_DIR)/include \
+-I$(QPC)/include \
+-I$(QPC)/ports/freertos \
 -I$(RTOS_DIR)/portable/GCC/ARM_CM0 \
 -IDrivers/STM32C0xx_HAL_Driver/Inc \
 -IDrivers/STM32C0xx_HAL_Driver/Inc/Legacy \
@@ -133,7 +138,9 @@ OWN_WARN    = -Wall -Wextra -Werror -Wshadow -Wformat=2 -Wstack-usage=512
 VENDOR_WARN = -Wall -Wextra -Wno-unused-parameter
 
 LIBS    = -lc -lm -lnosys
-LDFLAGS = $(MCU) $(OPT) $(LTO_FLAGS) -specs=nano.specs -specs=nosys.specs -T$(LDSCRIPT) $(LIBS) \
+# -ffunction-sections на лінкуванні: інакше LTO кладе весь код в одну секцію, і літерал «ldr r0, =sym» у
+# naked-обробниках опиняється далі за 1 КБ (помилка асемблера invalid offset)
+LDFLAGS = $(MCU) $(OPT) $(LTO_FLAGS) -ffunction-sections -fdata-sections -nostartfiles -specs=nano.specs -specs=nosys.specs -T$(LDSCRIPT) $(LIBS) \
           -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--cref -Wl,--gc-sections -Wl,--print-memory-usage
 
 # ---- Правила -----------------------------------------------------------------
@@ -160,8 +167,12 @@ $(BUILD_DIR)/kernel/port.o: KERNEL_DEFS = -DSysTick_Handler=xPortSysTickHandler
 ifeq ($(BOARD_TARGET),wokwi)
 $(BUILD_DIR)/kernel/portasm.o: KERNEL_DEFS = -DPendSV_Handler=xPortPendSVHandler
 endif
+# ЛР5: ядро і QP теж з LTO (−1,2 КБ флеш, docs/qp-design.md), крім порту з naked-asm. Внесок у пам'ять
+# видно за іменами символів у map-файлі (tools/mem_report_lr5.py), а не за об'єктами.
+$(BUILD_DIR)/kernel/port.o $(BUILD_DIR)/kernel/portasm.o: KLTO =
+$(BUILD_DIR)/kernel/%.o: KLTO = $(LTO_FLAGS)
 $(BUILD_DIR)/kernel/%.o: %.c Makefile | $(BUILD_DIR)/kernel
-	$(CC) -c $(CFLAGS) $(KERNEL_DEFS) $(VENDOR_WARN) $< -o $@
+	$(CC) -c $(CFLAGS) $(KERNEL_DEFS) $(KLTO) $(VENDOR_WARN) $< -o $@
 
 $(BUILD_DIR)/vendor/%.o: %.s Makefile | $(BUILD_DIR)/vendor
 	$(AS) -c $(ASFLAGS) $< -o $@

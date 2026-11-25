@@ -42,7 +42,7 @@ uint32_t servo_set_cdeg(servo_t *s, int32_t cdeg)
     cdeg = hi;
   }
   s->angle_cdeg = cdeg;
-  s->angle_deg = (uint32_t)((cdeg + 50) / 100);
+  s->angle_deg = ((uint32_t)cdeg + 50u) / 100u; /* cdeg >= lo >= 0 */
   uint32_t us = s->min_us + ((uint32_t)cdeg * (s->max_us - s->min_us) + 9000u) / 18000u;
   if (s->pwm != 0) {
     s->pwm->set_pulse_us(s->pwm->ctx, us);

@@ -2,12 +2,14 @@
 
 #include <string.h>
 
+#include "imath.h"
+
 void motion_reset(motion_t *m) { memset(m, 0, sizeof *m); }
 
 static int32_t blend(int32_t predicted, int32_t measured)
 {
   int64_t v = (int64_t)predicted * MOTION_ALPHA_PERMILLE + (int64_t)measured * (1000 - MOTION_ALPHA_PERMILLE);
-  return (int32_t)(v / 1000);
+  return (int32_t)idiv64(v, 1000u);
 }
 
 void motion_fuse(motion_t *m, const int32_t accel_mg[3], const int32_t gyro_mdps[3], uint32_t dt_us)
@@ -25,8 +27,8 @@ void motion_fuse(motion_t *m, const int32_t accel_mg[3], const int32_t gyro_mdps
     dt_us = MOTION_DT_MAX_US;
   }
   /* мілі-°/с × мкс -> соті градуса: ділення на 10^7 */
-  int64_t droll = ((int64_t)(gyro_mdps[0] - m->gyro_bias[0]) * dt_us) / 10000000;
-  int64_t dpitch = ((int64_t)(gyro_mdps[1] - m->gyro_bias[1]) * dt_us) / 10000000;
+  int64_t droll = idiv64((int64_t)(gyro_mdps[0] - m->gyro_bias[0]) * dt_us, 10000000u);
+  int64_t dpitch = idiv64((int64_t)(gyro_mdps[1] - m->gyro_bias[1]) * dt_us, 10000000u);
   m->est.roll_cdeg = blend(m->est.roll_cdeg + (int32_t)droll, acc.roll_cdeg);
   m->est.pitch_cdeg = blend(m->est.pitch_cdeg + (int32_t)dpitch, acc.pitch_cdeg);
 }

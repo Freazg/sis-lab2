@@ -29,8 +29,18 @@ void platform_mark(bool level);
 void platform_con_write(const char *s, size_t len);
 int  platform_con_getc(void);
 void platform_con_start_rx(void); /**< увімкнути переривання прийому USART2 */
-void platform_con_rx_isr(void);   /**< викликається з USART2_IRQHandler */
+bool platform_con_rx_isr(void);  /**< з USART2_IRQHandler; true — прийнято кінець рядка */
 dev_status_t platform_aux_write(const char *s, size_t len);
+
+/* Передача на перериваннях (ЛР5): кінець — platform_*_tx_take_done() у відкладеній частині ISR */
+void platform_con_tx_start(const char *s, size_t len);
+void platform_con_tx_abort(void); /**< Q_onError: далі синхронний platform_con_write */
+void platform_aux_tx_start(const char *s, size_t len);
+bool platform_con_tx_isr(void);  /**< з USART2_IRQHandler; true — передачу закінчено */
+bool platform_aux_tx_isr(void);  /**< з USART1_IRQHandler; true — передачу закінчено */
+bool platform_con_tx_take_done(void);
+bool platform_aux_tx_take_done(void);
+void platform_aux_start_irq(void);
 
 void platform_i2c_init(void);  /**< тактування, піни і TIMINGR 400 кГц */
 dev_status_t platform_i2c_mem_read_restart(uint8_t addr7, uint8_t reg, uint8_t *val);
@@ -56,6 +66,8 @@ void platform_probe(unsigned n, bool level);
 bool platform_btn_isr(void); /**< true — нова подія; спади брязкоту до її обробки — false */
 /** Забрати подію кнопки. Повертає true і мітку часу, якщо вона була. */
 bool platform_btn_take(uint32_t *t_cycles);
+bool platform_btn_peek(uint32_t *t_cycles); /**< мітка без скидання: спади брязкоту далі ігноруються */
+void platform_btn_arm(void);                /**< дозволити наступну подію (Controller після брязкоту) */
 
 /** Забрати мітку часу прийому кінця рядка ('\n') з черги ISR. */
 bool platform_rx_eol_take(uint32_t *t_cycles);

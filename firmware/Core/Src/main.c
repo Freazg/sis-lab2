@@ -6,17 +6,19 @@
   *          периферії у функціях MX_*_Init(), власний код лише між маркерами
   *          USER CODE BEGIN/END, щоб повторна генерація з .ioc його не стерла.
   *
-  *          main.c — composition root: збирає app_hw_t з об'єктів Platform/,
-  *          драйверів Devices/ і механізмів ОС Rtos/, запускає планувальник FreeRTOS.
+  *          main.c — composition root: збирає app_hw_t з об'єктів Platform/ і драйверів Devices/,
+  *          створює пули подій і п'ять активних об'єктів QP/C, запускає QF_run() (FreeRTOS, ЛР5 §7.4).
   ******************************************************************************
   */
 /* USER CODE END Header */
 #include "main.h"
 
 /* USER CODE BEGIN Includes */
-#include "app.h"
+#include "FreeRTOS.h"
+#include "ao.h"
+#include "bsp.h"
+#include "meas.h"
 #include "platform.h"
-#include "rtos_app.h"
 /* USER CODE END Includes */
 
 /* USER CODE BEGIN PV */
@@ -24,24 +26,16 @@ static mpu6050_t mpu;
 static w25q64_t flash;
 static servo_t servo_pan;
 static servo_t servo_tilt;
-static app_t app;
-/* Час для драйверів: мілісекунди HAL (TIM14); затримка — vTaskDelay після старту планувальника,
- * до нього (самоперевірка в app_init) — HAL_Delay */
-static void os_delay_ms(uint32_t ms)
-{
-  if (!rtos_delay_ms(ms))
-  {
-    platform_time.delay_ms(ms);
-  }
-}
-static const dev_time_t os_time = { platform_millis, os_delay_ms };
+/* Час для драйверів: мілісекунди HAL (TIM14). Затримки немає: AO чекають часовими подіями (ЛР5 §4.1 п. 2),
+ * тож драйвер, якому знадобилась би затримка (mpu6050_init), її пропускає */
+static const dev_time_t ao_time = { platform_millis, NULL };
 static void led_set(app_led_t led, bool on);
 static bool led_get(app_led_t led);
 /* Статичний ініціалізатор, а не присвоєння в main(): менше коду (ЛР4, флеш під ядро ОС) */
 static app_hw_t hw = {
     .i2c = &platform_i2c1,
     .spi = &platform_spi1_flash,
-    .time = &os_time,
+    .time = &ao_time,
     .mpu = &mpu,
     .flash = &flash,
     .servo_pan = &servo_pan,
@@ -50,32 +44,59 @@ static app_hw_t hw = {
     .led_get = led_get,
     .button_pressed = platform_button_pressed,
     .mark = platform_mark,
-    .con_write = platform_con_write,
-    .con_getc = platform_con_getc,
-    .aux_write = platform_aux_write,
+    .con_tx_start = platform_con_tx_start,
+    .aux_tx_start = platform_aux_tx_start,
+    .btn_arm = platform_btn_arm,
     .i2c_mem_read_restart = platform_i2c_mem_read_restart,
     .i2c_recover = platform_i2c_recover,
     .cycles = platform_cycles,
     .micros = platform_micros,
     .cal_loop = platform_cal_loop,
     .probe = platform_probe,
-    .btn_take = platform_btn_take,
-    .rx_eol_take = platform_rx_eol_take,
     .rx_dropped = platform_rx_dropped,
     .stack_used = platform_stack_used,
     .stack_size = platform_stack_size,
     .reset = platform_reset,
-    .lock = rtos_lock,
-    .unlock = rtos_unlock,
-    .crit = rtos_crit,
-    .log_post = rtos_log_post,
-    .mode_post = rtos_mode_post,
-    .rec_post = rtos_rec_post,
-    .long_post = rtos_long_post,
-    .os_cmd = rtos_os_cmd,
+    .os_report = bsp_os_report,
     .board_name = BOARD_NAME,
     .fw_version = FW_VERSION,
     .fw_git = FW_GIT_HASH,
+};
+
+/* ---- Пам'ять QP: усе статичне (§5.10). Розміри — за QSTAT і STACK після S3 (docs/qp-design.md) ---- */
+#ifndef POOL_SMALL_N
+#define POOL_SMALL_N 20 /* ≤ 32 Б: команди, режими, відліки, семпли, запити флеш, ланцюжки */
+#endif
+#ifndef POOL_TEXT_N
+#define POOL_TEXT_N 7   /* TextEvt і LineEvt */
+#endif
+static QF_MPOOL_EL(StatusEvt) smallSto[POOL_SMALL_N];
+static QF_MPOOL_EL(TextEvt) textSto[POOL_TEXT_N];
+
+typedef struct {
+  QActive *const *ao; /* адреса вказівника AO_x: константа ініціалізації */
+  uint8_t prio;
+  const char *name;
+  QEvtPtr *qsto;
+  uint16_t qlen;
+  StackType_t *stk;
+  uint16_t stk_words;
+} ao_cfg_t;
+
+#define AO_MEM(n_, q_, s_) static QEvtPtr n_##Q[q_]; static StackType_t n_##Stk[s_]
+AO_MEM(traj, 12, 160);
+AO_MEM(console, 16, 192);
+AO_MEM(servo, 12, 128);
+AO_MEM(sensor, 6, 160);
+AO_MEM(ctrl, 8, 128);
+#define AO_CFG(ao_, p_, name_, n_) { &ao_, p_, name_, n_##Q, Q_DIM(n_##Q), n_##Stk, Q_DIM(n_##Stk) }
+/* Console — останнім: її початковий перехід (банер, самотест) надсилає події Sensor */
+static const ao_cfg_t ao_cfg[] = {
+    AO_CFG(AO_Traj, PRIO_TRAJ, "Traj", traj),
+    AO_CFG(AO_Servo, PRIO_SERVO, "Servo", servo),
+    AO_CFG(AO_Sensor, PRIO_SENSOR, "Sensor", sensor),
+    AO_CFG(AO_Controller, PRIO_CONTROLLER, "Ctrl", ctrl),
+    AO_CFG(AO_Console, PRIO_CONSOLE, "Console", console),
 };
 /* USER CODE END PV */
 
@@ -112,10 +133,28 @@ int main(void)
   servo_init(&servo_tilt, &platform_pwm_tilt, SERVO_DEFAULT_MIN_US, SERVO_DEFAULT_MAX_US);
 
   hw.sysclk_hz = platform_sysclk_hz(); /* після SystemClock_Config */
-  hw.tick_us = rtos_tick_us();
-  platform_con_start_rx();
-  app_init(&app, &hw); /* до старту ОС: банер, самоперевірка, сканування траєкторії */
-  rtos_start(&app, &hw);
+  hw.tick_us = 1000000u / configTICK_RATE_HZ;
+  g_tick_us = hw.tick_us;
+  meas_init(hw.sysclk_hz / 1000000u, APP_IMU_PERIOD_US);
+
+  QF_init(); /* замість створення задач, черг і м'ютексів ЛР4 (§7.5 п. 4) */
+  QF_poolInit(smallSto, sizeof smallSto, sizeof smallSto[0]); /* пули — за зростанням розміру блоку */
+  QF_poolInit(textSto, sizeof textSto, sizeof textSto[0]);
+  bsp_pools(POOL_SMALL_N, POOL_TEXT_N);
+
+  Traj_ctor(&hw);
+  Servo_ctor(&hw);
+  Sensor_ctor(&hw);
+  Controller_ctor(&hw);
+  Console_ctor(&hw);
+  for (unsigned i = 0; i < Q_DIM(ao_cfg); i++)
+  {
+    const ao_cfg_t *c = &ao_cfg[i];
+    QActive_setAttr(*c->ao, TASK_NAME_ATTR, c->name);
+    QActive_start(*c->ao, c->prio, c->qsto, c->qlen, c->stk, c->stk_words * sizeof(StackType_t), NULL);
+    bsp_ao_started(*c->ao, c->qlen, c->stk_words);
+  }
+  (void)QF_run(); /* QF_onStartup(), vTaskStartScheduler(); не повертається */
   /* USER CODE END 2 */
 
   while (1)
@@ -215,42 +254,25 @@ static void MX_TIM3_Init(void)
 
 static void MX_GPIO_Init(void)
 {
-  GPIO_InitTypeDef g = { 0 };
-
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE();
-
-  HAL_GPIO_WritePin(FLASH_CS_PORT, FLASH_CS_PIN, GPIO_PIN_SET); /* CS# неактивний до першого обміну */
-  HAL_GPIO_WritePin(LED_LIVE_PORT, LED_LIVE_PIN, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(LED_REC_PORT, LED_REC_PIN, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(MARK_PORT, MARK_PIN, GPIO_PIN_RESET);
-
-  g.Mode = GPIO_MODE_OUTPUT_PP;
-  g.Pull = GPIO_NOPULL;
-  g.Speed = GPIO_SPEED_FREQ_HIGH;
-  g.Pin = FLASH_CS_PIN;
-  board_gpio_init(FLASH_CS_PORT, &g);
-
-  g.Speed = GPIO_SPEED_FREQ_LOW;
-  g.Pin = LED_LIVE_PIN;
-  board_gpio_init(LED_LIVE_PORT, &g);
-  g.Pin = LED_REC_PIN;
-  board_gpio_init(LED_REC_PORT, &g);
-
-  g.Speed = GPIO_SPEED_FREQ_HIGH;
-  g.Pin = MARK_PIN;
-  board_gpio_init(MARK_PORT, &g);
-
-  g.Pin = PROBE0_PIN | PROBE1_PIN | PROBE2_PIN;
-  board_gpio_init(PROBE0_PORT, &g); /* PA0, PA1, PA4 — службові GPIO, спочатку низький рівень */
-  g.Pin = PROBE3_PIN;
-  board_gpio_init(PROBE3_PORT, &g);
-
-  g.Mode = GPIO_MODE_IT_FALLING; /* B1 натиснута = низький рівень */
-  g.Pull = GPIO_PULLUP;          /* як у BSP ST для B1 (stm32c0xx_nucleo.c) */
-  g.Pin = BTN_PIN;
-  board_gpio_init(BTN_PORT, &g);
+  /* Виходи: CS# флеш (high speed), LED (low), MARK і PROBE0..3 (high); вхід B1 з pull-up, як у BSP ST */
+  static const uint16_t pins[] = {
+    PIN_CFG(PORT_B, 0, PIN_OUT, PIN_PP, 2, 0, 0),  /* FLASH_CS  PB0 */
+    PIN_CFG(PORT_A, 15, PIN_OUT, PIN_PP, 0, 0, 0), /* LED_LIVE  PA15 */
+    PIN_CFG(PORT_B, 10, PIN_OUT, PIN_PP, 0, 0, 0), /* LED_REC   PB10 */
+    PIN_CFG(PORT_A, 9, PIN_OUT, PIN_PP, 2, 0, 0),  /* MARK      PA9 */
+    PIN_CFG(PORT_A, 0, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE0    PA0 */
+    PIN_CFG(PORT_A, 1, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE1    PA1 */
+    PIN_CFG(PORT_A, 4, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE2    PA4 */
+    PIN_CFG(PORT_B, 1, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE3    PB1 */
+    PIN_CFG(PORT_C, 13, PIN_IN, PIN_PP, 0, 1, 0),  /* B1        PC13, pull-up */
+  };
+  RCC->IOPENR |= RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN;
+  FLASH_CS_PORT->BSRR = FLASH_CS_PIN; /* CS# неактивний до першого обміну; LED, MARK, PROBE — 0 після скидання */
+  board_pins(pins, Q_DIM(pins));
+  /* EXTI13: спад (B1 натиснута = низький рівень), лінія PC13 (RM0490 §14.5.8) */
+  EXTI->EXTICR[3] = (EXTI->EXTICR[3] & ~(0xFFu << 8)) | (2u << 8);
+  EXTI->FTSR1 |= BTN_PIN;
+  EXTI->IMR1 |= BTN_PIN;
   HAL_NVIC_SetPriority(BTN_EXTI_IRQn, BTN_EXTI_PRIO, 0);
   HAL_NVIC_EnableIRQ(BTN_EXTI_IRQn);
 }

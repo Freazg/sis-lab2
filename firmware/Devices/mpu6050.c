@@ -6,7 +6,6 @@
 
 #define PWR_MGMT_1_DEVICE_RESET 0x80u
 #define PWR_MGMT_1_CLKSEL_PLL_X 0x01u
-#define MPU6050_STARTUP_MS      100u /* [PS] §6.3 p.14: start-up time for register R/W, max */
 
 static dev_status_t write_reg(mpu6050_t *dev, uint8_t reg, uint8_t value)
 {
@@ -36,7 +35,12 @@ dev_status_t mpu6050_probe(mpu6050_t *dev, const i2c_bus_t *bus, const dev_time_
   return dev->who_am_i == MPU6050_WHO_AM_I_VALUE ? DEV_OK : DEV_ERR_ID;
 }
 
-dev_status_t mpu6050_init(mpu6050_t *dev)
+dev_status_t mpu6050_reset(mpu6050_t *dev)
+{
+  return write_reg(dev, MPU6050_REG_PWR_MGMT_1, PWR_MGMT_1_DEVICE_RESET);
+}
+
+dev_status_t mpu6050_configure(mpu6050_t *dev)
 {
   static const uint8_t cfg[][2] = {
     { MPU6050_REG_PWR_MGMT_1, PWR_MGMT_1_CLKSEL_PLL_X },
@@ -46,13 +50,7 @@ dev_status_t mpu6050_init(mpu6050_t *dev)
     { MPU6050_REG_ACCEL_CONFIG, 0x00 },
   };
 
-  dev_status_t st = write_reg(dev, MPU6050_REG_PWR_MGMT_1, PWR_MGMT_1_DEVICE_RESET);
-  if (st != DEV_OK) {
-    return st;
-  }
-  if (dev->time != NULL && dev->time->delay_ms != NULL) {
-    dev->time->delay_ms(MPU6050_STARTUP_MS);
-  }
+  dev_status_t st;
   for (size_t i = 0; i < sizeof cfg / sizeof cfg[0]; i++) {
     st = write_reg(dev, cfg[i][0], cfg[i][1]);
     if (st != DEV_OK) {
@@ -66,6 +64,18 @@ dev_status_t mpu6050_init(mpu6050_t *dev)
     return st;
   }
   return pwr == PWR_MGMT_1_CLKSEL_PLL_X ? DEV_OK : DEV_ERR_VERIFY;
+}
+
+dev_status_t mpu6050_init(mpu6050_t *dev)
+{
+  dev_status_t st = mpu6050_reset(dev);
+  if (st != DEV_OK) {
+    return st;
+  }
+  if (dev->time != NULL && dev->time->delay_ms != NULL) {
+    dev->time->delay_ms(MPU6050_STARTUP_MS);
+  }
+  return mpu6050_configure(dev);
 }
 
 void mpu6050_parse(const uint8_t b[MPU6050_BURST_LEN], mpu6050_raw_t *raw)

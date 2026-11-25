@@ -61,31 +61,29 @@ static int parse_int(const char *s, int32_t *out)
   return 1;
 }
 
-/* Команди без числових аргументів: перше слово + необов'язкове друге */
-static const struct {
-  const char *word;
-  const char *arg;
-  cli_cmd_id_t id;
-} fixed[] = {
-  { "help", NULL, CLI_HELP },         { "selftest", NULL, CLI_SELFTEST },
-  { "status", NULL, CLI_STATUS },     { "cal", NULL, CLI_CAL },
-  { "dump", NULL, CLI_DUMP },         { "erase", NULL, CLI_ERASE },
-  { "stats", NULL, CLI_STATS },       { "stats", "reset", CLI_STATS_RESET },
-  { "hist", NULL, CLI_HIST },         { "mem", NULL, CLI_MEM },
-  { "evt", NULL, CLI_EVT },           { "perfcal", NULL, CLI_PERFCAL },
-  { "reset", NULL, CLI_RESET },       { "mode", "live", CLI_MODE_LIVE },
-  { "mode", "hold", CLI_MODE_HOLD },  { "mode", "rec", CLI_MODE_REC },
-  { "mode", "play", CLI_MODE_PLAY },
-  { "cap", "i2c", CLI_CAP_I2C },      { "cap", "spi", CLI_CAP_SPI },
-  { "cap", "pwm", CLI_CAP_PWM },      { "cap", "uart", CLI_CAP_UART },
-  { "cap", "anomaly", CLI_CAP_ANOMALY },
-  { "fault", "powerloss", CLI_FAULT_POWERLOSS },
-  { "tasks", NULL, CLI_TASKS },       { "stack", NULL, CLI_STACK },
-  { "heap", NULL, CLI_HEAP },         { "ctxsw", NULL, CLI_CTXSW },
-  { "trace", NULL, CLI_TRACE },
-  { "fault", "invmutex", CLI_FAULT_INV_MUTEX }, { "fault", "invsem", CLI_FAULT_INV_SEM },
-  { "fault", "starve", CLI_FAULT_STARVE },      { "fault", "qflood", CLI_FAULT_QFLOOD },
+/* Команди без числових аргументів: «слово» або «слово аргумент», по рядку з нулем на кінці; ids — у тому
+ * самому порядку. Один рядок замість таблиці вказівників — менше флеш (ЛР5, docs/qp-design.md) */
+static const char fixed[] =
+    "help\0selftest\0status\0cal\0dump\0erase\0stats\0stats reset\0hist\0mem\0evt\0perfcal\0reset\0"
+    "mode live\0mode hold\0mode rec\0mode play\0cap i2c\0cap spi\0cap pwm\0cap uart\0cap anomaly\0"
+    "fault powerloss\0tasks\0stack\0heap\0ctxsw\0trace\0fault invmutex\0fault invsem\0fault starve\0"
+    "fault qflood\0qstat\0";
+static const uint8_t fixed_id[] = {
+  CLI_HELP, CLI_SELFTEST, CLI_STATUS, CLI_CAL, CLI_DUMP, CLI_ERASE, CLI_STATS, CLI_STATS_RESET, CLI_HIST, CLI_MEM,
+  CLI_EVT, CLI_PERFCAL, CLI_RESET, CLI_MODE_LIVE, CLI_MODE_HOLD, CLI_MODE_REC, CLI_MODE_PLAY, CLI_CAP_I2C,
+  CLI_CAP_SPI, CLI_CAP_PWM, CLI_CAP_UART, CLI_CAP_ANOMALY, CLI_FAULT_POWERLOSS, CLI_TASKS, CLI_STACK, CLI_HEAP,
+  CLI_CTXSW, CLI_TRACE, CLI_FAULT_INV_MUTEX, CLI_FAULT_INV_SEM, CLI_FAULT_STARVE, CLI_FAULT_QFLOOD, CLI_QSTAT,
 };
+
+/** Токен дорівнює слову e (до пробілу або кінця, без урахування регістру): кінець слова в e, інакше NULL. */
+static const char *word_eq(const char *tok, const char *e)
+{
+  while (*tok != '\0' && lower(*tok) == *e) {
+    tok++;
+    e++;
+  }
+  return (*tok == '\0' && (*e == ' ' || *e == '\0')) ? e : NULL;
+}
 
 cli_cmd_t cli_parse(const char *line)
 {
@@ -106,11 +104,14 @@ cli_cmd_t cli_parse(const char *line)
   if (n < 0) {
     return c;
   }
-  for (size_t i = 0; i < sizeof fixed / sizeof fixed[0]; i++) {
-    if (token_eq(t[0], fixed[i].word)
-        && (fixed[i].arg == NULL ? n == 1 : (n == 2 && token_eq(t[1], fixed[i].arg)))) {
-      c.id = fixed[i].id;
+  const char *e = fixed;
+  for (size_t i = 0; i < sizeof fixed_id; i++) {
+    const char *w = word_eq(t[0], e);
+    if (w != NULL && (*w == '\0' ? n == 1 : (n == 2 && word_eq(t[1], w + 1) != NULL))) {
+      c.id = (cli_cmd_id_t)fixed_id[i];
       return c;
+    }
+    while (*e++ != '\0') { /* наступний запис */
     }
   }
   int32_t v;

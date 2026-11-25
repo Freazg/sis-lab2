@@ -11,6 +11,7 @@
  *   rate <hz> | reset | fault powerloss                 — сценарії 6.2
  *   tasks | stack | heap | ctxsw | trace                — метрики ОС (ЛР4 §6)
  *   fault invmutex|invsem|starve|qflood                 — сценарії ОС (ЛР4 §7.2)
+ *   qstat                                               — черги, пули, відкладені події (ЛР5 §8.4)
  */
 #ifndef CLI_H
 #define CLI_H
@@ -57,6 +58,7 @@ typedef enum {
   CLI_FAULT_INV_SEM,
   CLI_FAULT_STARVE,
   CLI_FAULT_QFLOOD,
+  CLI_QSTAT, /* ЛР5 §8.4: заповненість черг AO, пулів і черг відкладених подій */
   CLI_ERROR
 } cli_cmd_id_t;
 
