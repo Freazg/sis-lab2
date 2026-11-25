@@ -22,6 +22,12 @@ typedef struct {
   uint8_t target;   /* starting: REC або PLAY */
   uint8_t released; /* брязкіт: скільки опитувань поспіль B1 відпущена */
   uint8_t boot;     /* перший вхід у LIVE після старту: потім READY для Console і Sensor */
+#if APP_SCN == SCN_FAULTS
+  uint32_t starve_t0, starve_n; /* голодування: початок, мс, і скільки подій надіслано собі */
+#endif
+#if APP_SCN == SCN_SLOW_CTRL
+  QTimeEvt work; /* SCN_SIG кожні 100 мс */
+#endif
 } Controller;
 
 static Controller l_ctrl;
@@ -48,6 +54,9 @@ void Controller_ctor(const app_hw_t *hw)
   Controller *const me = &l_ctrl;
   QActive_ctor(&me->super, Q_STATE_CAST(&Controller_initial));
   QTimeEvt_ctorX(&me->debounce, &me->super, TIMEOUT_SIG, 0U);
+#if APP_SCN == SCN_SLOW_CTRL
+  QTimeEvt_ctorX(&me->work, &me->super, SCN_SIG, 0U);
+#endif
   QEQueue_init(&me->deferQ, me->deferSto, Q_DIM(me->deferSto));
   meas_defer_register("Ctrl", &me->deferQ);
   me->hw = hw;
@@ -58,6 +67,9 @@ static QState Controller_initial(Controller *const me, void const *const par)
 {
   Q_UNUSED_PAR(par);
   Q_UNUSED_PAR(me);
+#if APP_SCN == SCN_SLOW_CTRL
+  QTimeEvt_armX(&me->work, ao_ms(100u), ao_ms(100u));
+#endif
   return Q_TRAN(&Controller_booting);
 }
 
@@ -150,6 +162,28 @@ static QState Controller_active(Controller *const me, QEvt const *const e)
     case PING_SIG:
       g_meas.ping_t1 = hw->cycles(); /* перша дія після перемикання на Controller (ctxsw) */
       return Q_HANDLED();
+#if APP_SCN == SCN_FAULTS
+    case SCN_SIG: { /* §9.2 голодування: старший AO безперервно надсилає собі подію SCN_STARVE_MS */
+      uint32_t now = hw->time->millis();
+      if (me->starve_n == 0u) {
+        me->starve_t0 = now;
+      }
+      if (now - me->starve_t0 < SCN_STARVE_MS) {
+        me->starve_n++;
+        QACTIVE_POST(&me->super, e, &me->super);
+        return Q_HANDLED();
+      }
+      ao_print(&me->super, "STARVE,ao=Ctrl,posts=%lu,ms=%lu\r\n", (unsigned long)me->starve_n,
+               (unsigned long)(now - me->starve_t0));
+      me->starve_n = 0;
+      return Q_HANDLED();
+    }
+#endif
+#if APP_SCN == SCN_SLOW_CTRL
+    case SCN_SIG: /* §9.3.3: 30 мс роботи в обробнику без блокування (як обробка SAMPLE_READY у методичці) */
+      bsp_scn_busy(30000u);
+      return Q_HANDLED();
+#endif
     default:
       break;
   }

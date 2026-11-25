@@ -49,7 +49,20 @@ SEED = 3
 FW = "lr3"  # яку прошивку проганяємо: впливає лише на кроки os_* поза вікном вимірювання
 
 # Варіанти збірки для сценаріїв ОС: ім'я -> RTOS_DEFS. ЛР4 (§7.2) — з тегу lab4, ЛР5 (§9.2–9.3) — поточне дерево
-VARIANTS_LR5 = {}
+VARIANTS_LR5 = {  # App/scenario.h; без вимірювань — лише там, де разом з перевірками QP не вміщається у 32 КБ
+    "faults": "-DAPP_SCN=1",
+    "mutex": "-DAPP_SCN=2",
+    "block-flash": "-DAPP_SCN=3",
+    "block-sensor": "-DAPP_SCN=4",
+    "op-timeout": "-DAPP_SCN=5",
+    "long-step": "-DAPP_SCN=6",
+    "slow-ctrl": "-DAPP_SCN=7",
+    "qflood-nomarg": "-DAPP_SCN=8 -DAPP_MEAS=0 -DAPP_QP_CHECKS=1",
+    "pool1": "-DAPP_SCN=9 -DAPP_MEAS=0 -DAPP_QP_CHECKS=1",
+    "stack-small": "-DAPP_SCN=10",
+    "tick200": "-DRTOS_TICK_HZ=200",
+}
+VARIANT = None  # збірка поточного сценарію: у збірках сценаріїв ЛР5 немає stack, heap-рядка і perfcal
 VARIANTS = {
     "faults": "-DRTOS_FAULTS=1 -DAPP_CAP=0",
     "tick100": "-DRTOS_TICK_HZ=100",
@@ -106,7 +119,10 @@ def os_report():
     """Після вікна вимірювання: run-time stats, запас стека кожної задачі, heap ОС (§6.2–6.4)."""
     if FW not in ("lr4", "lr5"):
         return []
-    steps = os_snapshot() + cmd("stack") + wait("task=MSP") + delay(10) + cmd("heap") + wait("HEAP") + delay(10)
+    lean = FW == "lr5" and VARIANT not in (None, "tick200")  # APP_LEAN: stack і ctxsw лише в основній збірці
+    steps = os_snapshot()
+    if not lean:
+        steps += cmd("stack") + wait("task=MSP") + delay(10) + cmd("heap") + wait("HEAP") + delay(10)
     if FW == "lr5":  # ЛР5 §8.4: заповненість черг AO, пулів і черг відкладених подій
         steps += cmd("qstat") + wait("LOST lines") + delay(10)
     return steps
@@ -407,6 +423,60 @@ def os_ctxsw():
     return steps + wait("DUMP,END") + delay(50)
 
 
+# ---- Сценарії ЛР5 §9.2–9.3 (QP/C): кожен — у своїй збірці (VARIANTS_LR5), частину повторено на основній ----------
+def q_inversion():
+    """9.2 інверсія (та сама конфігурація, що os-inv ЛР4): Traj тримає ресурс 50 мс, Console (3) займає процесор
+    100 мс, Sensor (5) чекає відповіді власника. faults — AO-власник (invmutex: власник вище за клієнта, invsem:
+    власник на своєму пріоритеті 2); mutex — м'ютекс і двійковий семафор, як у ЛР4 (§9.3.1)."""
+    return os_inversion()
+
+
+def q_qflood():
+    """9.3.4: 50 подій з переривання тіку в чергу Servo (12): POST_X з запасом — втрата з лічильником."""
+    return start() + cmd("fault qflood") + wait("QFLOOD,api") + delay(50) + cmd("qstat") + wait("LOST lines") \
+        + delay(20) + cmd("tasks") + wait("TASKS,END") + delay(20)
+
+
+def q_fatal_cmd(command):
+    """9.3.4: те саме через QACTIVE_POST_FROM_ISR без запасу — Q_onError і перезапуск."""
+    return lambda: start() + cmd(command) + wait("FATAL") + wait("READY") + delay(100)
+
+
+def q_fatal_boot():
+    """9.2 стек, 9.3.5 пул: помилка проявляється одразу на старті; лог — до другого старту."""
+    return wait("FATAL") + delay(300)
+
+
+def q_flash():
+    """9.3.2–9.3.3: erase (16 секторів) і status кожні 100 мс під час нього; потім запис 5 с (стирання і сторінки).
+    Що показує: час відповіді на команду, що проходить через Traj (ланцюжок STATUS), черга Traj, час запису
+    сторінки, джитер Sensor. Той самий сценарій — на основній збірці, block-flash і long-step."""
+    steps = start() + set_mode("live") + begin_measure()
+    for _ in range(2):
+        steps += cmd("erase")
+        for _ in range(6):
+            steps += delay(100) + cmd("status")
+        steps += wait("ERASE,DONE") + delay(200)
+    return steps + set_mode("rec") + delay(5000) + set_mode("hold") + delay(200) + report()
+
+
+def q_sensor():
+    """9.3.2: власник I2C чекає в обробнику 5 мс (block-sensor) — проти основної збірки: LIVE 5 с."""
+    return start() + set_mode("live") + begin_measure() + delay(5000) + report()
+
+
+def q_optimeout(long_step=False):
+    """9.3.6 (op-timeout) і 9.3.3 (long-step): таймаут операції 200 мс, коротший за dump і erase. Після таймауту dump
+    новий короткий запис і dump мають пройти повністю: запізнілий TEXT_ACK не приймається за підтвердження нової
+    операції. erase: у op-timeout зупиняється після таймауту, у long-step — ні (крок не переривається)."""
+    steps = start() + record_first(4) + set_mode("live") + cmd("dump") + wait("ERR,timeout,op=dump")
+    steps += delay(5) + cmd("dump") + wait("ERR,timeout,op=dump") + delay(300)
+    steps += record_first(1) + cmd("dump") + wait("DUMP,END") + delay(100)
+    steps += cmd("erase") + wait("ERASE,DONE" if long_step else "ERR,timeout,op=erase") + delay(200)
+    steps += cmd("status") + wait("STATUS,") + delay(50) + cmd("dump") + wait("DUMP,END") + delay(100)
+    return steps
+
+
 # name: (функція, щупи аналізатора або None, запас часу симуляції, мс[, варіант збірки ЛР4])
 SCENARIOS = {
     "s1": (s1, BASE_CHANNELS, 15000),
@@ -448,6 +518,30 @@ SCENARIOS = {
     "s3-tick100-p1": (s3_part(0), BASE_CHANNELS, 90000, "tick100"),
     "s3-tick100-p2": (s3_part(1), BASE_CHANNELS, 90000, "tick100"),
     "s3-tick100-p3": (s3_part(2), BASE_CHANNELS, 90000, "tick100"),
+}
+LR5_SCN = {  # ЛР5 §9.2–9.3: name: (функція, щупи, запас, варіант або None — основна збірка)
+    "os-inv": (q_inversion, ["P_LONG", "P_IMU", "P_PWM", "VCP_RX", "VCP_TX", "MARK", "P_REACT", "BTN"], 15000, "faults"),
+    "os-inv-mutex": (q_inversion, ["P_LONG", "P_IMU", "P_PWM", "VCP_RX", "VCP_TX", "MARK", "P_REACT", "BTN"], 15000,
+                     "mutex"),
+    "os-starve": (os_starve, None, 15000, "faults"),
+    "os-qflood": (q_qflood, None, 10000, "faults"),
+    "os-qflood-nomarg": (q_fatal_cmd("fault qflood"), None, 10000, "qflood-nomarg"),
+    "os-pool1": (q_fatal_boot, None, 6000, "pool1"),
+    "os-stack": (q_fatal_boot, None, 6000, "stack-small"),
+    "q-flash": (q_flash, BASE_CHANNELS, 30000, None),
+    "q-flash-block": (q_flash, BASE_CHANNELS, 30000, "block-flash"),
+    "q-flash-long": (q_flash, BASE_CHANNELS, 30000, "long-step"),
+    "q-sensor": (q_sensor, BASE_CHANNELS, 12000, None),
+    "q-sensor-block": (q_sensor, BASE_CHANNELS, 12000, "block-sensor"),
+    "sc2-btn-idle-slow": (sc2_btn_idle, BASE_CHANNELS, 25000, "slow-ctrl"),
+    "q-optimeout": (q_optimeout, BASE_CHANNELS, 30000, "op-timeout"),
+    "q-optimeout-long": (lambda: q_optimeout(True), BASE_CHANNELS, 30000, "long-step"),
+    "s3-mutex-p1": (s3_part(0), BASE_CHANNELS, 90000, "mutex"),
+    "s3-mutex-p2": (s3_part(1), BASE_CHANNELS, 90000, "mutex"),
+    "s3-mutex-p3": (s3_part(2), BASE_CHANNELS, 90000, "mutex"),
+    "s3-tick200-p1": (s3_part(0), BASE_CHANNELS, 90000, "tick200"),
+    "s3-tick200-p2": (s3_part(1), BASE_CHANNELS, 90000, "tick200"),
+    "s3-tick200-p3": (s3_part(2), BASE_CHANNELS, 90000, "tick200"),
 }
 OS_ONLY = [n for n in SCENARIOS if n.startswith(("os-", "s3-tick100"))]
 WHOLE = ("s3", "fr07-08", "s3-tick100")  # цілі версії: на безкоштовному CI не вміщаються в сесію, лише частини
@@ -510,8 +604,15 @@ def elf_for(variant):
 
 
 def run(name):
-    fn, channels, timeout, *rest = SCENARIOS[name]
-    variant = rest[0] if rest else None
+    global VARIANT
+    if FW == "lr5" and name in LR5_SCN:
+        fn, channels, timeout, variant = LR5_SCN[name]
+    else:
+        fn, channels, timeout, *rest = SCENARIOS[name]
+        variant = rest[0] if rest else None
+        if FW == "lr5" and name in OS_ONLY:
+            raise SystemExit(f"{name}: сценарій ОС ЛР4; для ЛР5 — LR5_SCN")
+    VARIANT = variant if FW == "lr5" else None
     if FW == "lr3" and name in OS_ONLY:
         raise SystemExit(f"{name}: сценарій ОС, лише для --fw lr4")
     SCN.mkdir(parents=True, exist_ok=True)

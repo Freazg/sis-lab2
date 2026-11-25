@@ -14,6 +14,7 @@
 #include "app_hw.h"
 #include "cli.h"
 #include "qpc.h"
+#include "scenario.h"
 
 /* Транзакції ЛР2 для логічного аналізатора (cap i2c|spi|pwm|uart|anomaly) — окрема збірка APP_CAP=1. В основній
  * cap відповідає ERR,cap_not_in_this_build, як у збірці зі сценаріями ЛР4: усе разом із QP не вміщається у
@@ -71,6 +72,12 @@ enum AppSignals {
   TEXT_SIG,     /* TextEvt */
   TEXT_ACK_SIG, /* Console -> Traj: порцію dump передано (керування потоком) */
   PING_SIG,     /* Console -> Controller: вимірювання перемикання контексту (ctxsw) */
+  /* лише збірки сценаріїв §9.2–9.3 (scenario.h) */
+  INV_SIG,      /* інверсія: Console -> Traj (зайняти ресурс), Traj -> Console (зайнято), Console -> Sensor (запит) */
+  INV_REQ_SIG,  /* інверсія: Sensor -> Traj, запит до власника ресурсу */
+  INV_DONE_SIG, /* інверсія: Traj -> Sensor, відповідь */
+  HOG_SIG,      /* Console собі: 1 мс роботи середнього пріоритету */
+  SCN_SIG,      /* Controller собі: голодування; періодична робота SCN_SLOW_CTRL */
   MAX_SIG
 };
 

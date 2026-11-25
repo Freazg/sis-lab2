@@ -60,6 +60,10 @@ typedef struct {
   dev_status_t job_st;
   uint32_t t_erase;
   uint8_t pattern[ST_FLASH_TEST_LEN];
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+  QTimeEvt inv_te; /* INV_DONE: кінець утримання ресурсу в сценарії інверсії */
+  uint8_t inv_kind, inv_held, inv_pending;
+#endif
 } Traj;
 
 static Traj l_traj;
@@ -84,6 +88,12 @@ enum { FLASH_READY_SIG = MAX_SIG, OP_TIMEOUT_SIG };
 static QEvt const flashReadyEvt = QEVT_INITIALIZER(FLASH_READY_SIG);
 static QEvt const readyEvt = QEVT_INITIALIZER(READY_SIG);
 static QEvt const trajEndEvt = QEVT_INITIALIZER(TRAJ_END_SIG);
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+static QEvt const invEvt = QEVT_INITIALIZER(INV_SIG);
+#endif
+#if APP_SCN == SCN_FAULTS
+static QEvt const invDoneEvt = QEVT_INITIALIZER(INV_DONE_SIG);
+#endif
 
 void Traj_ctor(const app_hw_t *hw)
 {
@@ -91,6 +101,9 @@ void Traj_ctor(const app_hw_t *hw)
   QActive_ctor(&me->super, Q_STATE_CAST(&Traj_initial));
   QTimeEvt_ctorX(&me->poll, &me->super, TIMEOUT_SIG, 0U);
   QTimeEvt_ctorX(&me->op_to, &me->super, OP_TIMEOUT_SIG, 0U);
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+  QTimeEvt_ctorX(&me->inv_te, &me->super, INV_DONE_SIG, 0U);
+#endif
   QEQueue_init(&me->deferQ, me->deferSto, Q_DIM(me->deferSto));
   meas_defer_register("Traj", &me->deferQ);
   me->hw = hw;
@@ -115,11 +128,30 @@ static dev_status_t read_page(Traj *const me, uint32_t addr)
   return st;
 }
 
+/** BUSY знято (або вичерпано час): вимірювання і FLASH_READY собі першим у черзі. */
+static void flash_done(Traj *const me)
+{
+  const app_hw_t *hw = me->hw;
+  bool prog = me->wait_op == OP_PROG;
+  meas_add(prog ? APP_ST_PROG : APP_ST_ERASE, hw->cycles() - me->wait_t0);
+  meas_evt(prog ? APP_EV_PROG_DONE : APP_EV_ERASE_DONE, hw->micros());
+  hw->probe(APP_PROBE_LONG, false);
+  me->last_op = me->wait_op;
+  me->wait_op = OP_NONE;
+#if APP_SCN == SCN_MUTEX
+  bsp_scn_give(SCN_RES_BUS);
+#endif
+  QACTIVE_POST_LIFO(&me->super, &flashReadyEvt);
+}
+
 /** Почати програмування (data != NULL) або стирання; FLASH_READY прийде, коли BUSY зніметься. */
 static dev_status_t flash_start(Traj *const me, uint32_t addr, const uint8_t *data, size_t len)
 {
   const app_hw_t *hw = me->hw;
   flash_wait_t op = data != NULL ? OP_PROG : OP_ERASE;
+#if APP_SCN == SCN_MUTEX /* §9.3.1: «шина» зайнята до кінця запису у флеш, як м'ютекс у ЛР4 */
+  (void)bsp_scn_take(SCN_RES_BUS, UINT32_MAX);
+#endif
   hw->probe(APP_PROBE_LONG, true);
   meas_evt(op == OP_PROG ? APP_EV_PROG_START : APP_EV_ERASE_START, hw->micros());
   me->wait_t0 = hw->cycles();
@@ -127,10 +159,21 @@ static dev_status_t flash_start(Traj *const me, uint32_t addr, const uint8_t *da
                                   : w25q64_sector_erase_start(hw->flash, addr);
   if (st != DEV_OK) {
     hw->probe(APP_PROBE_LONG, false);
+#if APP_SCN == SCN_MUTEX
+    bsp_scn_give(SCN_RES_BUS);
+#endif
     return st;
   }
   me->wait_op = (uint8_t)op;
+#if APP_SCN == SCN_BLOCK_FLASH /* §9.3.2: очікування BUSY в обробнику, а не подією POLL — порушення §4.1 п. 2 */
+  bool busy = true;
+  while (w25q64_busy(hw->flash, &busy) == DEV_OK && busy) {
+    bsp_scn_delay(1u);
+  }
+  flash_done(me);
+#else
   QTimeEvt_armX(&me->poll, 1U, 0U);
+#endif
   return DEV_OK;
 }
 
@@ -269,15 +312,41 @@ static QState Traj_traj(Traj *const me, QEvt const *const e)
         QTimeEvt_armX(&me->poll, 1U, 0U);
         return Q_HANDLED();
       }
-      bool prog = me->wait_op == OP_PROG;
-      meas_add(prog ? APP_ST_PROG : APP_ST_ERASE, hw->cycles() - me->wait_t0);
-      meas_evt(prog ? APP_EV_PROG_DONE : APP_EV_ERASE_DONE, hw->micros());
-      hw->probe(APP_PROBE_LONG, false);
-      me->last_op = me->wait_op;
-      me->wait_op = OP_NONE;
-      QACTIVE_POST_LIFO(&me->super, &flashReadyEvt);
+      flash_done(me);
       return Q_HANDLED();
     }
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+    case INV_SIG: /* інверсія: зайняти ресурс на SCN_INV_HOLD_MS (утримання — часом, процесор вільний) */
+      me->inv_kind = (uint8_t)Q_EVT_CAST(StampEvt)->t;
+#if APP_SCN == SCN_MUTEX
+      (void)bsp_scn_take(me->inv_kind ? SCN_RES_MUTEX : SCN_RES_SEM, UINT32_MAX);
+#else
+      me->inv_held = 1;
+#endif
+      QTimeEvt_armX(&me->inv_te, ao_ms(SCN_INV_HOLD_MS), 0U);
+      QACTIVE_POST(AO_Console, &invEvt, &me->super);
+      return Q_HANDLED();
+    case INV_DONE_SIG: /* утримання скінчилось */
+#if APP_SCN == SCN_MUTEX
+      bsp_scn_give(me->inv_kind ? SCN_RES_MUTEX : SCN_RES_SEM);
+#else
+      me->inv_held = 0;
+      if (me->inv_pending) {
+        me->inv_pending = 0;
+        QACTIVE_POST(AO_Sensor, &invDoneEvt, &me->super);
+      }
+#endif
+      return Q_HANDLED();
+#endif
+#if APP_SCN == SCN_FAULTS
+    case INV_REQ_SIG: /* запит клієнта: ресурс зайнятий — відповідь після утримання */
+      if (me->inv_held) {
+        me->inv_pending = 1;
+      } else {
+        QACTIVE_POST(AO_Sensor, &invDoneEvt, &me->super);
+      }
+      return Q_HANDLED();
+#endif
     case STATUS_SIG: { /* останнє поле STATUS — rec; рядок друкує Console */
       StatusEvt *s = AO_CLONE(StatusEvt, e);
       s->rec = me->samples;
@@ -630,6 +699,34 @@ static QState Traj_walking(Traj *const me, QEvt const *const e)
 }
 
 /* erasing: як app_traj_erase ЛР4 — 16 секторів, кожен окремим стиранням з опитуванням BUSY */
+#if APP_SCN == SCN_LONG_STEP
+/* §9.3.3: уся операція одним RTC-кроком — 16 стирань, BUSY активним опитуванням (без блокування) */
+static QState Traj_erasing(Traj *const me, QEvt const *const e)
+{
+  const app_hw_t *hw = me->hw;
+  switch (e->sig) {
+    case Q_ENTRY_SIG:
+      QACTIVE_POST_LIFO(&me->super, &flashReadyEvt); /* з entry перехід неможливий */
+      return Q_HANDLED();
+    case FLASH_READY_SIG:
+      hw->probe(APP_PROBE_LONG, true);
+      for (; me->addr < TRAJ_END; me->addr += W25Q_SECTOR_SIZE) {
+        bool busy = true;
+        if (w25q64_sector_erase_start(hw->flash, me->addr) == DEV_OK) {
+          while (w25q64_busy(hw->flash, &busy) == DEV_OK && busy) {
+          }
+          me->pages++;
+        }
+      }
+      hw->probe(APP_PROBE_LONG, false);
+      ao_print(&me->super, "ERASE,DONE,sectors=%lu\r\n", (unsigned long)me->pages);
+      return Q_TRAN(&Traj_idle);
+    default:
+      break;
+  }
+  return Q_SUPER(&Traj_op);
+}
+#else
 static QState Traj_erasing(Traj *const me, QEvt const *const e)
 {
   switch (e->sig) {
@@ -652,6 +749,8 @@ static QState Traj_erasing(Traj *const me, QEvt const *const e)
   }
   return Q_SUPER(&Traj_op);
 }
+
+#endif
 
 /* aborting: таймаут прийшов під час стирання — дочекатися BUSY, щоб idle не почав нову операцію на зайнятій флеш */
 static QState Traj_aborting(Traj *const me, QEvt const *const e)

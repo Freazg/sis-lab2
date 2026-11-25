@@ -39,6 +39,10 @@ typedef struct {
   StEvt *st;             /* busy, JOB_ST: подія ланцюжка самотесту, ще не надіслана далі */
   uint8_t cap_who, cap_v;
   dev_status_t cap_st;
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+  uint32_t inv_t0; /* інверсія: запит до власника ресурсу, мкс */
+  uint8_t inv_kind;
+#endif
 } Sensor;
 
 static Sensor l_sensor;
@@ -93,6 +97,9 @@ static dev_status_t imu_read(Sensor *const me, uint32_t now, mpu6050_data_t *v)
   mpu6050_raw_t raw;
   uint32_t t0 = hw->cycles();
   dev_status_t st = mpu6050_read_raw(hw->mpu, &raw);
+#if APP_SCN == SCN_BLOCK_SENSOR
+  bsp_scn_delay(5u); /* §9.3.2: власник шини чекає в обробнику 5 мс — порушення §4.1 п. 2 */
+#endif
   meas_add(APP_ST_I2C, hw->cycles() - t0);
   if (st == DEV_OK) {
     mpu6050_convert(&raw, v);
@@ -249,10 +256,36 @@ static bool cap_step(Sensor *const me)
 
 /* ---- Стани ------------------------------------------------------------------------------- */
 /* sensor: запити до власника I2C1 і поля STATUS — у будь-якому стані */
+#if APP_SCN == SCN_FAULTS
+static QEvt const invReqEvt = QEVT_INITIALIZER(INV_REQ_SIG);
+#endif
+
 static QState Sensor_sensor(Sensor *const me, QEvt const *const e)
 {
   const app_hw_t *hw = me->hw;
   switch (e->sig) {
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+    case INV_SIG: /* інверсія: Sensor — клієнт ресурсу Traj; час від запиту до відповіді */
+      me->inv_t0 = hw->micros();
+      me->inv_kind = (uint8_t)Q_EVT_CAST(StampEvt)->t;
+#if APP_SCN == SCN_FAULTS
+      QACTIVE_POST(AO_Traj, &invReqEvt, &me->super);
+      return Q_HANDLED();
+    case INV_DONE_SIG:
+#else /* §9.3.1: напряму під м'ютексом чи семафором — блокування в обробнику, як cli у ЛР4 */
+      (void)bsp_scn_take(me->inv_kind ? SCN_RES_MUTEX : SCN_RES_SEM, UINT32_MAX);
+      bsp_scn_give(me->inv_kind ? SCN_RES_MUTEX : SCN_RES_SEM);
+#endif
+      ao_print(&me->super, "INV,kind=%s,hold_us=%lu,medium_us=%lu,wait_us=%lu\r\n",
+#if APP_SCN == SCN_FAULTS
+               me->inv_kind ? "ao_ceiling" : "ao_own_prio",
+#else
+               me->inv_kind ? "mutex" : "binsem",
+#endif
+               (unsigned long)SCN_INV_HOLD_MS * 1000u, (unsigned long)SCN_INV_MEDIUM_MS * 1000u,
+               (unsigned long)(hw->micros() - me->inv_t0));
+      return Q_HANDLED();
+#endif
     case READY_SIG: /* старт вимірів після READY, як задача imu ЛР4 після app_init */
       me->running = 1;
       arm_tick(me);
@@ -337,7 +370,17 @@ static QState Sensor_ok(Sensor *const me, QEvt const *const e)
     case TICK_SIG: { /* tracking: відлік, рух, нахил; calibrating обробляє TICK сам */
       uint32_t now = me->hw->cycles();
       mpu6050_data_t v;
+#if APP_SCN == SCN_MUTEX /* §9.3.1: шина під м'ютексом, як imu у ЛР4: ≤ 2 мс, інакше відлік пропущено */
+      if (!bsp_scn_take(SCN_RES_BUS, 2u)) {
+        meas_inc(&g_meas.i2c_busy);
+        return Q_HANDLED();
+      }
+      bool ok = ok_sample(me, now, &v);
+      bsp_scn_give(SCN_RES_BUS);
+      if (!ok) {
+#else
       if (!ok_sample(me, now, &v)) {
+#endif
         return Q_TRAN(&Sensor_failing);
       }
       imu_done(me, now);

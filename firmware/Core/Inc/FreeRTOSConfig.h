@@ -104,7 +104,11 @@ extern void wokwi_enable_irq(void);
 #define INCLUDE_uxTaskGetStackHighWaterMark     1
 #define INCLUDE_xTaskGetSchedulerState          1
 #define INCLUDE_xTaskGetIdleTaskHandle          1
+#if defined(APP_SCN) && APP_SCN == 1
+#define INCLUDE_vTaskPrioritySet                1   /* сценарій інверсії з AO-власником (App/scenario.h) */
+#else
 #define INCLUDE_vTaskPrioritySet                0
+#endif
 #define INCLUDE_uxTaskPriorityGet               0
 #define INCLUDE_vTaskDelete                     0   /* задачі створюються лише на старті */
 #define INCLUDE_xTaskGetCurrentTaskHandle       0

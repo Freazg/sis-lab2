@@ -41,6 +41,10 @@ typedef struct {
   /* резервний канал */
   uint8_t aux_job;
   StEvt *st; /* самотест: чекає FT232RL */
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+  uint8_t inv_kind; /* 1 — fault invmutex, 0 — fault invsem */
+  uint8_t hog;      /* скільки ще кроків по 1 мс роботи середнього пріоритету */
+#endif
 } Console;
 
 static Console l_console;
@@ -63,6 +67,8 @@ static const char *const stat_names[APP_ST_COUNT] = {
   "btn_latency", "cmd_latency", "e2e_latency",
 };
 
+#endif
+#if APP_MEAS && !APP_LEAN
 static const char *const evt_names[APP_EV_COUNT] = {
   "boot", "btn_press", "mode", "erase_start", "erase_done", "prog_start", "prog_done",
   "dump_start", "dump_done", "imu_lost", "imu_restored",
@@ -71,11 +77,15 @@ static const char *const evt_names[APP_EV_COUNT] = {
 #endif
 
 static const char *const help_lines[] = {
+#if APP_LEAN
+  "cmds: scenario build APP_SCN=" SCN_STR(APP_SCN) " (App/scenario.h); hist evt perfcal - main build\r\n",
+#else
   "cmds: help selftest status cal dump erase mode live|hold|rec|play limits <a> <b>\r\n",
   "      servo pan|tilt <0..180> cap i2c|spi|pwm|uart|anomaly\r\n",
   "      stats [reset] hist mem evt perfcal rate <hz> reset\r\n",
   "      fault powerloss\r\n",
   "      tasks stack heap ctxsw trace fault invmutex|invsem|starve|qflood qstat\r\n",
+#endif
 };
 
 void Console_ctor(const app_hw_t *hw)
@@ -150,6 +160,7 @@ static size_t jitter_line(Console *const me, const char *name, const perf_jitter
              (unsigned long)perf_jitter_percentile_us(j, 99), (unsigned long)j->missed, (unsigned long)j->viol);
 }
 
+#if !APP_LEAN
 static size_t hist_line(Console *const me)
 {
   const perf_jitter_t *j = &g_meas.jit[MEAS_JIT_IMU];
@@ -160,6 +171,7 @@ static size_t hist_line(Console *const me)
   n += (size_t)app_format(me->txbuf + n, sizeof me->txbuf - n, "\r\n");
   return n;
 }
+#endif
 
 static size_t stats_line(Console *const me, unsigned part)
 {
@@ -181,12 +193,17 @@ static size_t stats_line(Console *const me, unsigned part)
     case 4:
       return fmt(me, "CNT rx_dropped=%lu imu_err=%lu btn=%lu\r\n", (unsigned long)me->hw->rx_dropped(),
                  (unsigned long)g_meas.imu_err, (unsigned long)g_meas.btn_events);
+#if APP_LEAN
+    case 5: return fmt(me, "STATS,END\r\n");
+#else
     case 5: return hist_line(me); /* разом зі stats: вивід окремої команди сам додав би джитер */
     case 6: return fmt(me, "STATS,END\r\n");
+#endif
     default: return 0;
   }
 }
 
+#if !APP_LEAN
 static size_t perfcal_line(Console *const me, unsigned part)
 {
   const app_hw_t *hw = me->hw;
@@ -222,6 +239,7 @@ static size_t perfcal_line(Console *const me, unsigned part)
   }
   return 0;
 }
+#endif
 
 #endif /* APP_MEAS */
 
@@ -231,9 +249,12 @@ static size_t report_line(Console *const me)
   switch (me->rep) {
     case REP_HELP:
       return part < Q_DIM(help_lines) ? fmt(me, "%s", help_lines[part]) : 0u;
+    case REP_OS: /* метрики FreeRTOS і QP — лише в bsp.c */
+      return me->hw->os_report(me->os_id, part, me->txbuf, sizeof me->txbuf);
 #if APP_MEAS
     case REP_STATS:
       return stats_line(me, part);
+#if !APP_LEAN
     case REP_HIST:
       return part == 0u ? hist_line(me) : 0u;
     case REP_EVT: {
@@ -244,10 +265,9 @@ static size_t report_line(Console *const me)
       const app_evt_t *ev = &g_meas.evt[i & (APP_EVT_LOG - 1u)];
       return fmt(me, "EVT t_us=%lu name=%s\r\n", (unsigned long)ev->t_us, evt_names[ev->id]);
     }
-    case REP_OS: /* метрики FreeRTOS і QP — лише в bsp.c */
-      return me->hw->os_report(me->os_id, part, me->txbuf, sizeof me->txbuf);
     case REP_PERFCAL:
       return perfcal_line(me, part);
+#endif
 #endif
 #if APP_CAP
     case REP_CAPUART:
@@ -287,9 +307,58 @@ static QState report(Console *const me, rep_t r)
 }
 
 /* ---- Команди ----------------------------------------------------------------------------- */
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+static QEvt const hogEvt = QEVT_INITIALIZER(HOG_SIG);
+#endif
+#if APP_SCN == SCN_FAULTS
+static QEvt const scnEvt = QEVT_INITIALIZER(SCN_SIG);
+#endif
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX || APP_SCN == SCN_QFLOOD_NOMARG
+
+/** Команди сценаріїв §9.2–9.3 (App/scenario.h). true — команду виконано, результат обробника в *r. */
+static bool scn_command(Console *const me, const cli_cmd_t *c, QState *r)
+{
+  *r = Q_HANDLED();
+  switch (c->id) {
+#if APP_SCN != SCN_QFLOOD_NOMARG
+    case CLI_FAULT_INV_MUTEX:
+    case CLI_FAULT_INV_SEM: { /* інверсія, як ЛР4 §7.2.1: власник Traj займає ресурс, далі — подія INV від нього */
+      me->inv_kind = c->id == CLI_FAULT_INV_MUTEX;
+#if APP_SCN == SCN_FAULTS /* invmutex — власник вище за клієнта (§5.8, аналог успадкування); invsem — свій пріоритет */
+      bsp_scn_prio(AO_Traj, me->inv_kind ? PRIO_CONTROLLER : PRIO_TRAJ);
+#endif
+      StampEvt *ev = Q_NEW(StampEvt, INV_SIG);
+      ev->t = me->inv_kind;
+      QACTIVE_POST(AO_Traj, &ev->super, &me->super);
+      return true;
+    }
+#endif
+#if APP_SCN == SCN_FAULTS
+    case CLI_FAULT_STARVE:
+      QACTIVE_POST(AO_Controller, &scnEvt, &me->super);
+      return true;
+#endif
+#if APP_SCN != SCN_MUTEX
+    case CLI_FAULT_QFLOOD: /* пачка подій з переривання — bsp.c */
+      me->os_id = (uint8_t)c->id;
+      *r = report(me, REP_OS);
+      return true;
+#endif
+    default:
+      return false;
+  }
+}
+#endif
+
 static QState execute(Console *const me, const cli_cmd_t *c, uint32_t t_eol, uint8_t stamped)
 {
   const app_hw_t *hw = me->hw;
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX || APP_SCN == SCN_QFLOOD_NOMARG
+  QState r;
+  if (scn_command(me, c, &r)) {
+    return r;
+  }
+#endif
   switch (c->id) {
     case CLI_NONE:
       return Q_HANDLED();
@@ -358,12 +427,20 @@ static QState execute(Console *const me, const cli_cmd_t *c, uint32_t t_eol, uin
       me->os_id = (uint8_t)c->id;
       return report(me, REP_OS);
     case CLI_STATS: return report(me, REP_STATS);
+#if APP_LEAN
+    case CLI_HIST:
+    case CLI_EVT:
+    case CLI_PERFCAL:
+      ao_print(&me->super, "ERR,meas_not_in_this_build\r\n");
+      return Q_HANDLED();
+#else
     case CLI_HIST: return report(me, REP_HIST);
     case CLI_EVT:
       me->evt_end = g_meas.evt_n;
       me->evt_first = me->evt_end > APP_EVT_LOG ? me->evt_end - APP_EVT_LOG : 0u;
       return report(me, REP_EVT);
     case CLI_PERFCAL: return report(me, REP_PERFCAL);
+#endif
 #else
     case CLI_TASKS:
     case CLI_STACK:
@@ -418,6 +495,27 @@ static QState Console_console(Console *const me, QEvt const *const e)
     case AUX_DONE_SIG:
       aux_done(me);
       return Q_HANDLED();
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_MUTEX
+    case INV_SIG: { /* Traj зайняв ресурс: запит клієнта Sensor, і Console (середній пріоритет) займає процесор */
+      StampEvt *ev = Q_NEW(StampEvt, INV_SIG);
+      ev->t = me->inv_kind;
+      QACTIVE_POST(AO_Sensor, &ev->super, &me->super);
+      me->hog = SCN_INV_MEDIUM_MS;
+      QACTIVE_POST(&me->super, &hogEvt, &me->super);
+      return Q_HANDLED();
+    }
+    case HOG_SIG: /* 1 мс роботи без блокування; кроки — подіями собі: RTC-крок короткий, але процесор зайнятий */
+      bsp_scn_busy(1000u);
+      if (--me->hog != 0u) {
+        QACTIVE_POST(&me->super, &hogEvt, &me->super);
+      }
+#if APP_SCN == SCN_FAULTS
+      else {
+        bsp_scn_prio(AO_Traj, PRIO_TRAJ);
+      }
+#endif
+      return Q_HANDLED();
+#endif
     default:
       break;
   }

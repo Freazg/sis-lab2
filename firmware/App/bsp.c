@@ -41,6 +41,114 @@ void bsp_pools(uint16_t n1, uint16_t n2)
   l_pool[1] = n2;
 }
 
+static size_t line(char *buf, size_t size, const char *fmt, ...) __attribute__((format(printf, 3, 4), unused));
+static size_t line(char *buf, size_t size, const char *fmt, ...)
+{
+  va_list ap;
+  va_start(ap, fmt);
+  int n = app_vformat(buf, size, fmt, ap);
+  va_end(ap);
+  return (size_t)n < size ? (size_t)n : size - 1u;
+}
+
+/* ---- Сценарії §9.2–9.3 (App/scenario.h): те, що AO роблять навмисно всупереч §4.1 -------------- */
+#if APP_SCN
+#include "semphr.h"
+
+void bsp_scn_delay(uint32_t ms)
+{
+  uint32_t t = ms * configTICK_RATE_HZ / 1000u;
+  vTaskDelay(t != 0u ? t : 1u);
+}
+
+void bsp_scn_busy(uint32_t us)
+{
+  uint32_t t0 = platform_micros();
+  while (platform_micros() - t0 < us) {
+  }
+}
+#endif
+
+#if APP_SCN == SCN_FAULTS
+/** Інверсія з AO-власником (§5.8): ceiling — власник вище за клієнтів, як вимагає §5.8; інакше — його пріоритет. */
+void bsp_scn_prio(void *ao, unsigned prio) { vTaskPrioritySet(((QActive *)ao)->thread, prio); }
+#endif
+
+#if APP_SCN == SCN_MUTEX
+/* §9.3.1: ресурси під блокуванням, як у ЛР4. BUS — спільна «шина» Sensor (I2C) і Traj (запис у флеш): у методичці
+ * сенсор і флеш на одній шині, у стенді — на різних, тож спільність задає один м'ютекс на обидві */
+static StaticSemaphore_t scn_sto[3];
+static SemaphoreHandle_t scn_res[3];
+static uint32_t bus_n, bus_timeouts, bus_wait_max_us;
+
+static void scn_create(void)
+{
+  scn_res[SCN_RES_MUTEX] = xSemaphoreCreateMutexStatic(&scn_sto[SCN_RES_MUTEX]);
+  scn_res[SCN_RES_SEM] = xSemaphoreCreateBinaryStatic(&scn_sto[SCN_RES_SEM]);
+  (void)xSemaphoreGive(scn_res[SCN_RES_SEM]);
+  scn_res[SCN_RES_BUS] = xSemaphoreCreateMutexStatic(&scn_sto[SCN_RES_BUS]);
+}
+
+/** ms == UINT32_MAX — без обмеження. Очікування з обмеженням (Sensor) міряється: найдовше і скільки не дочекались. */
+bool bsp_scn_take(unsigned res, uint32_t ms)
+{
+  uint32_t t0 = platform_micros();
+  TickType_t t = ms == UINT32_MAX ? portMAX_DELAY : (TickType_t)(ms * configTICK_RATE_HZ / 1000u);
+  bool ok = xSemaphoreTake(scn_res[res], t) == pdTRUE;
+  if (ms != UINT32_MAX) {
+    uint32_t w = platform_micros() - t0;
+    bus_n++;
+    bus_timeouts += !ok;
+    if (w > bus_wait_max_us) {
+      bus_wait_max_us = w;
+    }
+  }
+  return ok;
+}
+
+void bsp_scn_give(unsigned res) { (void)xSemaphoreGive(scn_res[res]); }
+#endif
+
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_QFLOOD_NOMARG
+/* §9.3.4: пачка з SCN_QFLOOD_N подій з переривання тіку («генератор»), швидша за споживача — Servo, черга 12 */
+static QEvt const floodEvt = QEVT_INITIALIZER(PING_SIG); /* Servo її ігнорує */
+static volatile uint8_t qflood_armed;
+static uint8_t qflood_sent, qflood_lost;
+
+static void qflood_from_isr(BaseType_t *woken)
+{
+  qflood_armed = 0;
+  for (unsigned i = 0; i < SCN_QFLOOD_N; i++) {
+#if APP_SCN == SCN_QFLOOD_NOMARG
+    QACTIVE_POST_FROM_ISR(AO_Servo, &floodEvt, woken, NULL); /* без запасу: переповнення -> Q_onError */
+    qflood_sent++;
+#else
+    if (QACTIVE_POST_X_FROM_ISR(AO_Servo, &floodEvt, 1U, woken, NULL)) { /* запас 1: втрата з лічильником */
+      qflood_sent++;
+    } else {
+      qflood_lost++;
+    }
+#endif
+  }
+}
+
+static size_t report_qflood(unsigned part, char *buf, size_t size)
+{
+  if (part == 0u) {
+    qflood_sent = 0;
+    qflood_lost = 0;
+    qflood_armed = 1; /* пачка піде з найближчого тіку, поки цей рядок передається */
+    return line(buf, size, "QFLOOD,armed,to=Servo,n=%u,from=tick_isr\r\n", SCN_QFLOOD_N);
+  }
+  if (part == 1u) {
+    return line(buf, size, "QFLOOD,api=%s,depth=%u,sent=%u,lost=%u,servo_qmax=%u\r\n",
+                APP_SCN == SCN_QFLOOD_NOMARG ? "post_from_isr" : "post_x_from_isr,margin=1",
+                (unsigned)l_ao[PRIO_SERVO].qlen, qflood_sent, qflood_lost, (unsigned)l_ao[PRIO_SERVO].qmax);
+  }
+  return 0;
+}
+#endif
+
 /** traceQUEUE_RECEIVE (FreeRTOSConfig.h): waiting — разом із подією, яку зараз заберуть. */
 void bsp_trace_queue_rx(const void *q, unsigned waiting)
 {
@@ -80,6 +188,11 @@ void vApplicationTickHook(void)
 {
   BaseType_t woken = pdFALSE;
   QTIMEEVT_TICK_FROM_ISR(0U, &woken, NULL);
+#if APP_SCN == SCN_FAULTS || APP_SCN == SCN_QFLOOD_NOMARG
+  if (qflood_armed) {
+    qflood_from_isr(&woken);
+  }
+#endif
   static uint32_t ticks, t0_us, idle0_us;
   if (++ticks >= configTICK_RATE_HZ) {
     ticks = 0;
@@ -176,6 +289,9 @@ static void fatal_line(const char *fmt, ...)
 
 void QF_onStartup(void)
 {
+#if APP_SCN == SCN_MUTEX
+  scn_create();
+#endif
   platform_con_start_rx(); /* USART2 RX і TX, пріоритет NVIC 2 (як ЛР4) */
   platform_aux_start_irq();
 }
@@ -254,16 +370,6 @@ static void tasks_snapshot(void)
   l_total = portGET_RUN_TIME_COUNTER_VALUE();
 }
 
-static size_t line(char *buf, size_t size, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
-static size_t line(char *buf, size_t size, const char *fmt, ...)
-{
-  va_list ap;
-  va_start(ap, fmt);
-  int n = app_vformat(buf, size, fmt, ap);
-  va_end(ap);
-  return (size_t)n < size ? (size_t)n : size - 1u;
-}
-
 /** Рядок TASKS у форматі vTaskGetRunTimeStatistics (V11.3.1): ім'я до configMAX_TASK_NAME_LEN-1, лічильник, %. */
 static size_t task_line(char *buf, size_t size, TaskHandle_t h)
 {
@@ -294,9 +400,17 @@ static size_t report_tasks(unsigned part, char *buf, size_t size)
                 (unsigned long)g_meas.lost_logs, (unsigned long)g_meas.rec_lost, (unsigned long)g_meas.lost_defer,
                 (unsigned long)g_meas.i2c_busy, (unsigned long)switches);
   }
+#if APP_SCN == SCN_MUTEX
+  if (part == l_ntask + 2u) { /* §9.3.1: очікування «шини» Sensor */
+    return line(buf, size, "BUSWAIT n=%lu max_us=%lu timeouts=%lu\r\n", (unsigned long)bus_n,
+                (unsigned long)bus_wait_max_us, (unsigned long)bus_timeouts);
+  }
+  part -= part > l_ntask + 2u;
+#endif
   return part == l_ntask + 2u ? line(buf, size, "TASKS,END\r\n") : 0u;
 }
 
+#if !APP_LEAN
 static size_t report_stack(unsigned part, char *buf, size_t size)
 {
   if (part == 0u) {
@@ -314,6 +428,9 @@ static size_t report_stack(unsigned part, char *buf, size_t size)
   return 0;
 }
 
+#endif
+
+#if !APP_LEAN
 static QEvt const pingEvt = QEVT_INITIALIZER(PING_SIG);
 
 static size_t report_ctxsw(unsigned part, char *buf, size_t size)
@@ -338,6 +455,8 @@ static size_t report_ctxsw(unsigned part, char *buf, size_t size)
   }
   return 0;
 }
+
+#endif
 
 /** QSTAT (§8.4): черги AO за пріоритетом, черги відкладених подій, пули, втрати. */
 static size_t report_qstat(unsigned part, char *buf, size_t size)
@@ -372,11 +491,23 @@ size_t bsp_os_report(int id, unsigned part, char *buf, size_t size)
 {
   switch ((cli_cmd_id_t)id) {
     case CLI_TASKS: return report_tasks(part, buf, size);
+#if !APP_LEAN
     case CLI_STACK: return report_stack(part, buf, size);
+#endif
     case CLI_HEAP: /* heap FreeRTOS прибрано: усі об'єкти статичні (§4.1 п. 8); формат рядка — ЛР4 */
       return part == 0u ? line(buf, size, "HEAP free=0 min_ever_free=0 total=0\r\n") : 0u;
+#if !APP_LEAN /* збірки сценаріїв: на ctxsw немає місця, вартість перемикання міряє основна */
     case CLI_CTXSW: return report_ctxsw(part, buf, size);
+#endif
     case CLI_QSTAT: return report_qstat(part, buf, size);
+#if APP_SCN == SCN_FAULTS
+    case CLI_FAULT_QFLOOD: return report_qflood(part, buf, size);
+#endif
+#if APP_LEAN
+    case CLI_STACK:
+    case CLI_CTXSW:
+      return part == 0u ? line(buf, size, "ERR,meas_not_in_this_build\r\n") : 0u;
+#endif
     default: /* сценарії §9.2–9.3 — окремі збірки (App/scenario.h) */
       return part == 0u ? line(buf, size, "ERR,needs_build_faults\r\n") : 0u;
   }
@@ -384,6 +515,11 @@ size_t bsp_os_report(int id, unsigned part, char *buf, size_t size)
 #else
 size_t bsp_os_report(int id, unsigned part, char *buf, size_t size)
 {
+#if APP_SCN == SCN_QFLOOD_NOMARG /* збірка без вимірювань (перевірки QP не вміщаються разом з ними) */
+  if (id == CLI_FAULT_QFLOOD) {
+    return report_qflood(part, buf, size);
+  }
+#endif
   (void)id;
   (void)part;
   (void)buf;

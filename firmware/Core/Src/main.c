@@ -64,6 +64,15 @@ static app_hw_t hw = {
 };
 
 /* ---- Пам'ять QP: усе статичне (§5.10). Розміри — за QSTAT і STACK після S3 (docs/qp-design.md) ---- */
+#if APP_SCN == SCN_POOL1
+#define POOL_SMALL_N 1 /* §9.3.5: вичерпання пулу */
+#endif
+#if APP_SCN == SCN_STACK_SMALL
+#define SENSOR_STACK_WORDS 112 /* §9.2: нижче виміряних 127 слів (STACK після dump: free_min_words=33 з 160) */
+#endif
+#ifndef SENSOR_STACK_WORDS
+#define SENSOR_STACK_WORDS 160
+#endif
 #ifndef POOL_SMALL_N
 #define POOL_SMALL_N 20 /* ≤ 32 Б: команди, режими, відліки, семпли, запити флеш, ланцюжки */
 #endif
@@ -87,7 +96,7 @@ typedef struct {
 AO_MEM(traj, 12, 160);
 AO_MEM(console, 16, 192);
 AO_MEM(servo, 12, 128);
-AO_MEM(sensor, 6, 160);
+AO_MEM(sensor, 6, SENSOR_STACK_WORDS);
 AO_MEM(ctrl, 8, 128);
 #define AO_CFG(ao_, p_, name_, n_) { &ao_, p_, name_, n_##Q, Q_DIM(n_##Q), n_##Stk, Q_DIM(n_##Stk) }
 /* Console — останнім: її початковий перехід (банер, самотест) надсилає події Sensor */
