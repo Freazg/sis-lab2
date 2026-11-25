@@ -212,13 +212,6 @@ void vApplicationTickHook(void)
 /* ---- Переривання -> події (лише FromISR, кожне закінчується portYIELD_FROM_ISR, §5.9) ---------- */
 static QEvt const txDoneEvt = QEVT_INITIALIZER(TX_DONE_SIG);
 static QEvt const auxDoneEvt = QEVT_INITIALIZER(AUX_DONE_SIG);
-/* Рядок команди збирається прямо в LineEvt: подія береться з пулу на першому символі, символи пишуться в неї, на
- * кінці рядка вона йде Console. Так жодне переривання не робить і Q_NEW, і post разом: у Wokwi це 76 + 76 мкс,
- * довше за байт I2C (≈ 90 мкс), а модель I2C не розтягує SCL — байт MPU-6050 губився (журнал проблем ЛР5) */
-static LineEvt *l_line; /* рядок, що збирається; NULL — між рядками */
-static uint8_t l_len;
-static uint8_t l_drop; /* пул вичерпано на початку рядка: решта рядка відкидається */
-
 void bsp_btn_from_isr(void)
 {
   BaseType_t woken = pdFALSE;
@@ -234,9 +227,14 @@ void bsp_btn_from_isr(void)
   portYIELD_FROM_ISR(woken);
 }
 
-void bsp_con_from_isr(void)
+/* Рядок команди: байти кладе в кільце переривання USART2 (лише драйвер, без QP — stm32c0xx_it.c), рядок збирає хук
+ * простою прямо в LineEvt і надсилає Console на кінці рядка. Подія береться з пулу на першому символі */
+static LineEvt *l_line; /* рядок, що збирається; NULL — між рядками */
+static uint8_t l_len;
+static uint8_t l_drop; /* пул вичерпано на початку рядка: решта рядка відкидається */
+
+static void con_lines(void)
 {
-  BaseType_t woken = pdFALSE;
   int c;
   while ((c = platform_con_getc()) >= 0) {
     uint32_t t_eol = 0;
@@ -246,7 +244,7 @@ void bsp_con_from_isr(void)
         l_line->s[l_len] = '\0';
         l_line->stamped = stamped;
         l_line->t_eol = t_eol;
-        if (!QACTIVE_POST_X_FROM_ISR(AO_Console, &l_line->super, 1U, &woken, NULL)) {
+        if (!QACTIVE_POST_X(AO_Console, &l_line->super, 1U, NULL)) {
           g_meas.lost_lines++;
         }
         l_line = NULL;
@@ -255,7 +253,7 @@ void bsp_con_from_isr(void)
       continue;
     }
     if (l_line == NULL && !l_drop) {
-      Q_NEW_X_FROM_ISR(l_line, LineEvt, 1U, LINE_SIG);
+      l_line = Q_NEW_X(LineEvt, 1U, LINE_SIG);
       if (l_line == NULL) {
         g_meas.lost_lines++; /* §9.3.4: потік рядків швидший за Console — втрата з лічильником */
         l_drop = 1;
@@ -272,14 +270,14 @@ void bsp_con_from_isr(void)
       }
     }
   }
-  portYIELD_FROM_ISR(woken);
 }
 
-/** Простій: наступний байт консолі в USART2, якщо TDR вільний (platform.c, чому без переривань). Контекст задачі
- *  IDLE — тож TX_DONE задачним QACTIVE_POST, без очікування */
+/** Простій: події консолі. Кінець передачі -> TX_DONE, прийняті рядки -> LINE; задачним QACTIVE_POST, бо post з
+ *  переривання в моделі Wokwi надто довгий для обміну I2C (platform.c, журнал проблем ЛР5) */
 void vApplicationIdleHook(void)
 {
-  if (platform_con_tx_poll()) {
+  con_lines();
+  if (platform_con_tx_take_done()) {
     QACTIVE_POST(AO_Console, &txDoneEvt, NULL);
   }
 }

@@ -20,7 +20,6 @@ size_t bsp_os_report(int id, unsigned part, char *buf, size_t size);
 
 /* З обробників переривань (Core/Src/stm32c0xx_it.c), у Wokwi — і з відкладеної частини під маскою */
 void bsp_btn_from_isr(void);
-void bsp_con_from_isr(void);
 void bsp_aux_from_isr(void);
 void bsp_tick_cost(uint32_t cycles);
 void bsp_hardfault(const uint32_t *frame); /**< тривалість обробника SysTick, такти (ЛР4 §6.5) */

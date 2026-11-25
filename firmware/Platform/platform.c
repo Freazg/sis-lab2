@@ -480,28 +480,20 @@ static bool tx_take_done(uart_tx_t *t)
 }
 
 /*
- * Передача консолі — без переривань: байт у TDR кладе хук простою FreeRTOS (platform_con_tx_poll), тобто лише
- * тоді, коли всі AO чекають подій. Причина — стенд Wokwi: DMA для STM32C031 не реалізовано (docs.wokwi.com,
- * board-st-nucleo-c031c6), а модель I2C не розтягує SCL, і переривання передачі на кожен байт губили байти
- * MPU-6050: 83 з 94 збійних відліків припадали на передачу (журнал проблем ЛР5). Як у ЛР4, друк іде лише в
- * процесорний час, який лишився від задач із вищим пріоритетом.
+ * Передача консолі — на перериваннях TXE, як у ЛР4, але обробник лише кладе байт у TDR (≈ 10–20 мкс у Wokwi), а кінець
+ * буфера позначає прапорцем: подію TX_DONE надсилає хук простою FreeRTOS (bsp.c), не переривання. Причина — стенд
+ * Wokwi: модель I2C не розтягує SCL, і переривання ≥ ≈ 100 мкс в адресній фазі обміну з MPU-6050 (а post з ISR
+ * у моделі — 76 мкс) лишало драйвер I2C чекати прапорця до таймауту 5 мс (журнал проблем ЛР5, №5 і №8). DMA для
+ * STM32C031 у Wokwi не реалізовано (docs.wokwi.com, board-st-nucleo-c031c6).
  */
-void platform_con_tx_start(const char *s, size_t len)
+void platform_con_tx_start(const char *s, size_t len) { tx_start(USART2, &con_tx, s, len); }
+bool platform_con_tx_isr(void) { return tx_isr(USART2, &con_tx); }
+bool platform_con_tx_take_done(void) { return tx_take_done(&con_tx); }
+void platform_con_tx_abort(void)
 {
-  con_tx.p = s;
-  con_tx.n = (uint16_t)len; /* після p: хук простою читає n першим */
+  USART2->CR1 &= ~USART_CR1_TXEIE_TXFNFIE;
+  con_tx.n = 0;
 }
-
-bool platform_con_tx_poll(void)
-{
-  if (con_tx.n == 0u || (USART2->ISR & USART_ISR_TXE_TXFNF) == 0u) {
-    return false;
-  }
-  USART2->TDR = (uint8_t)*con_tx.p++;
-  return --con_tx.n == 0u; /* останній байт — у TDR: буфер вільний */
-}
-
-void platform_con_tx_abort(void) { con_tx.n = 0; }
 void platform_aux_tx_start(const char *s, size_t len) { tx_start(USART1, &aux_tx, s, len); }
 bool platform_aux_tx_isr(void) { return tx_isr(USART1, &aux_tx); }
 bool platform_aux_tx_take_done(void) { return tx_take_done(&aux_tx); }

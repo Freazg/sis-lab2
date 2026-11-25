@@ -32,11 +32,12 @@ void platform_con_start_rx(void); /**< увімкнути переривання
 bool platform_con_rx_isr(void);  /**< з USART2_IRQHandler; true — прийнято байт */
 dev_status_t platform_aux_write(const char *s, size_t len);
 
-/* Передача на перериваннях (ЛР5): кінець — platform_*_tx_take_done() у відкладеній частині ISR */
+/* Передача на перериваннях (ЛР5): кінець — platform_*_tx_take_done(); для консолі — з хука простою (bsp.c) */
 void platform_con_tx_start(const char *s, size_t len);
 void platform_con_tx_abort(void); /**< Q_onError: далі синхронний platform_con_write */
 void platform_aux_tx_start(const char *s, size_t len);
-bool platform_con_tx_poll(void);  /**< з хука простою; true — передачу закінчено */
+bool platform_con_tx_isr(void);       /**< з USART2_IRQHandler: наступний байт; без викликів QP */
+bool platform_con_tx_take_done(void); /**< true — буфер передано (один раз) */
 bool platform_aux_tx_isr(void);  /**< з USART1_IRQHandler; true — передачу закінчено */
 bool platform_aux_tx_take_done(void);
 void platform_aux_start_irq(void);
