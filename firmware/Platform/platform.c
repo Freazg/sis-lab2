@@ -588,6 +588,13 @@ uint32_t platform_micros(void)
 static GPIO_TypeDef *const probe_port[PROBE_COUNT] = { PROBE0_PORT, PROBE1_PORT, PROBE2_PORT, PROBE3_PORT };
 static const uint16_t probe_pin[PROBE_COUNT] = { PROBE0_PIN, PROBE1_PIN, PROBE2_PIN, PROBE3_PIN };
 
+/** Хронологія AO (методичка ЛР5 §8.2): пріоритет задачі, що почала виконуватись, на PB12..PB14; 0 — простій.
+ *  Аналізатор декодує три лінії як паралельну шину. Один запис BSRR — з traceTASK_SWITCHED_IN */
+void platform_trace_prio(unsigned prio)
+{
+  GPIOB->BSRR = (0x7u << (16u + 12u)) | ((prio & 0x7u) << 12u);
+}
+
 void platform_probe(unsigned n, bool level)
 {
   /* BSRR — атомарний запис одним тактом шини, як PROBE_ON/PROBE_OFF у методичці §5.3 */

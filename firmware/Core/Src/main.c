@@ -273,6 +273,9 @@ static void MX_GPIO_Init(void)
     PIN_CFG(PORT_A, 1, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE1    PA1 */
     PIN_CFG(PORT_A, 4, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE2    PA4 */
     PIN_CFG(PORT_B, 1, PIN_OUT, PIN_PP, 2, 0, 0),  /* PROBE3    PB1 */
+    PIN_CFG(PORT_B, 12, PIN_OUT, PIN_PP, 2, 0, 0), /* PRIO0..2  PB12..PB14: пріоритет поточної задачі (§8.2) */
+    PIN_CFG(PORT_B, 13, PIN_OUT, PIN_PP, 2, 0, 0),
+    PIN_CFG(PORT_B, 14, PIN_OUT, PIN_PP, 2, 0, 0),
     PIN_CFG(PORT_C, 13, PIN_IN, PIN_PP, 0, 1, 0),  /* B1        PC13, pull-up */
   };
   RCC->IOPENR |= RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN;

@@ -61,6 +61,7 @@ uint32_t platform_cycles(void);
 uint32_t platform_cal_loop(void);  /**< такти на 500 ітерацій еталонного циклу */
 uint32_t platform_micros(void);    /**< час від скидання, мкс (32 біти, ≈ 71 хв до переповнення) */
 void platform_probe(unsigned n, bool level);
+void platform_trace_prio(unsigned prio); /**< PB12..PB14: пріоритет поточної задачі (ЛР5 §8.2) */
 
 /** Викликається з EXTI4_15_IRQHandler: мітка часу першого спаду B1 до обробки. */
 bool platform_btn_isr(void); /**< true — нова подія; спади брязкоту до її обробки — false */

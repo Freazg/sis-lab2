@@ -170,6 +170,7 @@ static perf_stat_t tick_cost;
 
 void bsp_trace_switched_in(unsigned prio)
 {
+  platform_trace_prio(prio);
   uint32_t t = platform_micros();
   switches++;
   if (cur_prio == 0u) {

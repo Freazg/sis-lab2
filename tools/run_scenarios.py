@@ -42,6 +42,7 @@ VCD = CAP  # ЛР3: docs/captures/lr3-<ім'я>.vcd
 WOKWI = capture.WOKWI
 
 capture.SIG.update({
+    "PRIO0": "nucleo:PB12", "PRIO1": "nucleo:PB13", "PRIO2": "nucleo:PB14",  # ЛР5 §8.2: пріоритет поточної задачі
     "P_IMU": "nucleo:PA0", "P_PWM": "nucleo:PA1", "P_LONG": "nucleo:PA4", "P_REACT": "nucleo:PB1",
 })
 BASE_CHANNELS = ["BTN", "P_REACT", "P_IMU", "P_PWM", "P_LONG", "PWM_PAN", "MARK", "VCP_RX"]
@@ -448,6 +449,12 @@ def q_fatal_boot():
     return wait("FATAL") + delay(300)
 
 
+def q_trace():
+    """8.2, діаграма послідовності S3: dump і натискання B1 під час нього; пріоритет поточної задачі — на PB12..PB14."""
+    return start() + record_first(4) + set_mode("live") + cmd("dump") + delay(150) + press(60) + cmd("status") \
+        + wait("DUMP,END") + delay(50) + cmd("mode live") + wait("MODE,LIVE") + delay(50)
+
+
 def q_flash():
     """9.3.2–9.3.3: erase (16 секторів) і status кожні 100 мс під час нього; потім запис 5 с (стирання і сторінки).
     Що показує: час відповіді на команду, що проходить через Traj (ланцюжок STATUS), черга Traj, час запису
@@ -529,6 +536,10 @@ LR5_SCN = {  # ЛР5 §9.2–9.3: name: (функція, щупи, запас, �
     "os-qflood-nomarg": (q_fatal_cmd("fault qflood"), None, 10000, "qflood-nomarg"),
     "os-pool1": (q_fatal_boot, None, 6000, "pool1"),
     "os-stack": (q_fatal_boot, None, 6000, "stack-small"),
+    "os-trace": (q_trace, ["PRIO0", "PRIO1", "PRIO2", "BTN", "P_REACT", "P_IMU", "P_LONG", "VCP_TX"], 20000, None),
+    "os-ctxsw": (os_ctxsw, None, 30000, None),
+    "os-ctxsw-tick200": (os_ctxsw, None, 30000, "tick200"),
+    "s1-tick200": (s1, BASE_CHANNELS, 15000, "tick200"),
     "q-flash": (q_flash, BASE_CHANNELS, 30000, None),
     "q-flash-block": (q_flash, BASE_CHANNELS, 30000, "block-flash"),
     "q-flash-long": (q_flash, BASE_CHANNELS, 30000, "long-step"),
