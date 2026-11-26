@@ -36,3 +36,4 @@ wokwi.vcd
 !docs/captures/*.vcd
 !docs/captures/cmp/*.vcd
 __pycache__/
+build-video/
