@@ -404,15 +404,15 @@
    "stack_used": 408
   },
   "fr07-08-a": {
-   "git": "4212d1d1",
+   "git": "47377d16",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 3,
        "min": 393,
-       "avg": 3427,
-       "max": 5149
+       "avg": 3428,
+       "max": 5153
       },
       "btn": {
        "n": 0,
@@ -422,15 +422,15 @@
       },
       "imu": {
        "n": 12021,
-       "min": 2499,
+       "min": 2500,
        "avg": 2638,
-       "max": 2813
+       "max": 2812
       },
       "servo": {
        "n": 3006,
-       "min": 140,
-       "avg": 149015,
-       "max": 89478476
+       "min": 70,
+       "avg": 183,
+       "max": 222
       },
       "rec": {
        "n": 3001,
@@ -451,15 +451,15 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 12030,
+       "n": 12029,
        "min": 1628,
        "avg": 1650,
-       "max": 1720
+       "max": 1719
       },
       "flash_prog": {
        "n": 25,
-       "min": 19413,
-       "avg": 20009,
+       "min": 19400,
+       "avg": 20008,
        "max": 20087
       },
       "flash_erase": {
@@ -488,17 +488,17 @@
       },
       "e2e_latency": {
        "n": 26,
-       "min": 18259,
-       "avg": 28838,
-       "max": 158266
+       "min": 18258,
+       "avg": 29607,
+       "max": 178267
       }
      },
      "jit": {
       "imu": {
        "period": 5000,
        "n": 12042,
-       "min": -241,
-       "max": 247,
+       "min": -157,
+       "max": 160,
        "p99": 100,
        "missed": 0,
        "viol": 0
@@ -506,8 +506,8 @@
       "servo": {
        "period": 20000,
        "n": 3010,
-       "min": -233,
-       "max": 154,
+       "min": -101,
+       "max": 100,
        "p99": 100,
        "missed": 0,
        "viol": 0
@@ -529,8 +529,8 @@
       "cli": {
        "n": 3,
        "min": 391,
-       "avg": 3394,
-       "max": 5034
+       "avg": 3395,
+       "max": 5038
       },
       "btn": {
        "n": 0,
@@ -539,16 +539,16 @@
        "max": 0
       },
       "imu": {
-       "n": 12156,
-       "min": 2565,
-       "avg": 2665,
+       "n": 12064,
+       "min": 2563,
+       "avg": 2663,
        "max": 7807
       },
       "servo": {
-       "n": 3039,
-       "min": 69,
-       "avg": 235618,
-       "max": 89478476
+       "n": 3016,
+       "min": 28,
+       "avg": 71,
+       "max": 157
       },
       "rec": {
        "n": 0,
@@ -558,8 +558,8 @@
       },
       "play": {
        "n": 3007,
-       "min": 250,
-       "avg": 257,
+       "min": 236,
+       "avg": 258,
        "max": 332
       },
       "loop": {
@@ -569,9 +569,9 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 12165,
-       "min": 1628,
-       "avg": 1681,
+       "n": 12072,
+       "min": 1629,
+       "avg": 1680,
        "max": 7673
       },
       "flash_prog": {
@@ -587,10 +587,10 @@
        "max": 0
       },
       "flash_read": {
-       "n": 26,
-       "min": 14942,
-       "avg": 14990,
-       "max": 15196
+       "n": 27,
+       "min": 14937,
+       "avg": 14988,
+       "max": 15199
       },
       "btn_latency": {
        "n": 0,
@@ -614,31 +614,31 @@
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 12175,
+       "n": 12082,
        "min": -2135,
        "max": 2990,
-       "p99": 1100,
+       "p99": 900,
        "missed": 0,
-       "viol": 218
+       "viol": 139
       },
       "servo": {
        "period": 20000,
-       "n": 3044,
+       "n": 3020,
        "min": -10940,
-       "max": 10938,
+       "max": 10939,
        "p99": 1600,
        "missed": 0,
-       "viol": 108
+       "viol": 100
       }
      },
      "load": {
-      "last": 77,
+      "last": 79,
       "min": 77,
-      "max": 78
+      "max": 79
      },
      "cnt": {
       "rx_dropped": 0,
-      "imu_err": 54,
+      "imu_err": 50,
       "btn": 0
      }
     }
@@ -646,15 +646,15 @@
    "stack_used": null
   },
   "fr07-08-b": {
-   "git": "4212d1d1",
+   "git": "47377d16",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 3,
        "min": 393,
-       "avg": 3427,
-       "max": 5149
+       "avg": 3428,
+       "max": 5153
       },
       "btn": {
        "n": 0,
@@ -664,15 +664,15 @@
       },
       "imu": {
        "n": 12021,
-       "min": 2499,
+       "min": 2500,
        "avg": 2638,
-       "max": 2813
+       "max": 2812
       },
       "servo": {
        "n": 3006,
-       "min": 140,
-       "avg": 149015,
-       "max": 89478476
+       "min": 70,
+       "avg": 183,
+       "max": 222
       },
       "rec": {
        "n": 3001,
@@ -693,15 +693,15 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 12030,
+       "n": 12029,
        "min": 1628,
        "avg": 1650,
-       "max": 1720
+       "max": 1719
       },
       "flash_prog": {
        "n": 25,
-       "min": 19413,
-       "avg": 20009,
+       "min": 19400,
+       "avg": 20008,
        "max": 20087
       },
       "flash_erase": {
@@ -730,17 +730,17 @@
       },
       "e2e_latency": {
        "n": 26,
-       "min": 18259,
-       "avg": 28838,
-       "max": 158266
+       "min": 18258,
+       "avg": 29607,
+       "max": 178267
       }
      },
      "jit": {
       "imu": {
        "period": 5000,
        "n": 12042,
-       "min": -241,
-       "max": 247,
+       "min": -157,
+       "max": 160,
        "p99": 100,
        "missed": 0,
        "viol": 0
@@ -748,8 +748,8 @@
       "servo": {
        "period": 20000,
        "n": 3010,
-       "min": -233,
-       "max": 154,
+       "min": -101,
+       "max": 100,
        "p99": 100,
        "missed": 0,
        "viol": 0
@@ -774,13 +774,23 @@
    "blocks": [],
    "stack_used": null
   },
+  "os-ctxsw": {
+   "git": "4212d1d1",
+   "blocks": [],
+   "stack_used": null
+  },
+  "os-ctxsw-tick200": {
+   "git": "4212d1d1-tick200",
+   "blocks": [],
+   "stack_used": null
+  },
   "os-inv": {
    "git": "4212d1d1-faults",
    "blocks": [],
    "stack_used": null
   },
   "os-inv-mutex": {
-   "git": "d12c28a6-mutex",
+   "git": "4212d1d1-mutex",
    "blocks": [],
    "stack_used": null
   },
@@ -790,30 +800,30 @@
    "stack_used": null
   },
   "os-qflood": {
-   "git": "d12c28a6-faults",
+   "git": "4212d1d1-faults",
    "blocks": [],
    "stack_used": null
   },
   "os-qflood-nomarg": {
-   "git": "d8b234a6-qflood-nomarg",
+   "git": "4212d1d1-qflood-nomarg",
    "blocks": [],
    "stack_used": null
   },
   "os-stack": {
-   "git": "d8b234a6-stack-small",
+   "git": "4212d1d1-stack-small",
    "blocks": [],
    "stack_used": null
   },
   "os-starve": {
-   "git": "cca9403e-faults",
+   "git": "4212d1d1-faults",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 3,
-       "min": 380,
-       "avg": 1017291,
-       "max": 3050260
+       "min": 390,
+       "avg": 1020020,
+       "max": 3054967
       },
       "btn": {
        "n": 0,
@@ -822,16 +832,16 @@
        "max": 0
       },
       "imu": {
-       "n": 37,
-       "min": 2443,
-       "avg": 2656,
-       "max": 7400
+       "n": 29,
+       "min": 2442,
+       "avg": 2689,
+       "max": 7277
       },
       "servo": {
-       "n": 19,
+       "n": 16,
        "min": 140,
-       "avg": 524,
-       "max": 3332
+       "avg": 186,
+       "max": 220
       },
       "rec": {
        "n": 0,
@@ -852,10 +862,10 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 57,
+       "n": 35,
        "min": 1629,
-       "avg": 1741,
-       "max": 7216
+       "avg": 1814,
+       "max": 7134
       },
       "flash_prog": {
        "n": 0,
@@ -897,26 +907,26 @@
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 85,
-       "min": -2435,
-       "max": 2999340,
+       "n": 45,
+       "min": -2436,
+       "max": 3000401,
        "p99": 1600,
        "missed": 1,
-       "viol": 17
+       "viol": 14
       },
       "servo": {
        "period": 20000,
-       "n": 31,
-       "min": -19701,
-       "max": 3020721,
+       "n": 20,
+       "min": -19702,
+       "max": 3029787,
        "p99": 1600,
        "missed": 1,
        "viol": 13
       }
      },
      "load": {
-      "last": 90,
-      "min": 90,
+      "last": 100,
+      "min": 100,
       "max": 100
      },
      "cnt": {
@@ -926,23 +936,23 @@
      }
     }
    ],
-   "stack_used": 408
+   "stack_used": 416
   },
   "os-trace": {
-   "git": "b8cb2479",
+   "git": "4212d1d1",
    "blocks": [],
    "stack_used": null
   },
   "q-flash": {
-   "git": "cca9403e",
+   "git": "4212d1d1",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 18,
-       "min": 315,
-       "avg": 4073,
-       "max": 5512
+       "min": 391,
+       "avg": 6496,
+       "max": 9231
       },
       "btn": {
        "n": 0,
@@ -951,269 +961,21 @@
        "max": 0
       },
       "imu": {
-       "n": 1493,
-       "min": 2438,
+       "n": 1470,
+       "min": 2441,
        "avg": 2511,
-       "max": 2534
+       "max": 2613
       },
       "servo": {
-       "n": 374,
+       "n": 368,
        "min": 140,
-       "avg": 4067377,
+       "avg": 3404248,
        "max": 89478476
       },
       "rec": {
-       "n": 252,
-       "min": 43,
-       "avg": 325,
-       "max": 34683
-      },
-      "play": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "loop": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "i2c_read": {
-       "n": 1513,
-       "min": 1629,
-       "avg": 1647,
-       "max": 1705
-      },
-      "flash_prog": {
-       "n": 3,
-       "min": 15117,
-       "avg": 18053,
-       "max": 19535
-      },
-      "flash_erase": {
-       "n": 33,
-       "min": 45316,
-       "avg": 49001,
-       "max": 55432
-      },
-      "flash_read": {
-       "n": 1,
-       "min": 11061,
-       "avg": 11061,
-       "max": 11061
-      },
-      "btn_latency": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "cmd_latency": {
-       "n": 12,
-       "min": 104813,
-       "avg": 146294,
-       "max": 193648
-      },
-      "e2e_latency": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      }
-     },
-     "jit": {
-      "imu": {
-       "period": 5000,
-       "n": 1545,
-       "min": -1068,
-       "max": 1071,
-       "p99": 200,
-       "missed": 0,
-       "viol": 6
-      },
-      "servo": {
-       "period": 20000,
-       "n": 387,
-       "min": -248,
-       "max": 247,
-       "p99": 200,
-       "missed": 0,
-       "viol": 0
-      }
-     },
-     "load": {
-      "last": 73,
-      "min": 71,
-      "max": 82
-     },
-     "cnt": {
-      "rx_dropped": 0,
-      "imu_err": 0,
-      "btn": 0
-     }
-    }
-   ],
-   "stack_used": 408
-  },
-  "q-flash-block": {
-   "git": "cca9403e-block-flash",
-   "blocks": [
-    {
-     "stat": {
-      "cli": {
-       "n": 18,
-       "min": 311,
-       "avg": 4415,
-       "max": 8699
-      },
-      "btn": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "imu": {
-       "n": 1505,
-       "min": 2442,
-       "avg": 2520,
-       "max": 2568
-      },
-      "servo": {
-       "n": 378,
-       "min": 140,
-       "avg": 4261053,
-       "max": 89478476
-      },
-      "rec": {
-       "n": 252,
-       "min": 46,
-       "avg": 348,
-       "max": 35619
-      },
-      "play": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "loop": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "i2c_read": {
-       "n": 1526,
-       "min": 1629,
-       "avg": 1654,
-       "max": 1705
-      },
-      "flash_prog": {
-       "n": 3,
-       "min": 15641,
-       "avg": 17952,
-       "max": 19430
-      },
-      "flash_erase": {
-       "n": 33,
-       "min": 45247,
-       "avg": 48646,
-       "max": 54964
-      },
-      "flash_read": {
-       "n": 1,
-       "min": 11101,
-       "avg": 11101,
-       "max": 11101
-      },
-      "btn_latency": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "cmd_latency": {
-       "n": 12,
-       "min": 443961,
-       "avg": 605279,
-       "max": 768016
-      },
-      "e2e_latency": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      }
-     },
-     "jit": {
-      "imu": {
-       "period": 5000,
-       "n": 1558,
-       "min": -253,
-       "max": 210,
-       "p99": 200,
-       "missed": 0,
-       "viol": 0
-      },
-      "servo": {
-       "period": 20000,
-       "n": 391,
-       "min": -247,
-       "max": 252,
-       "p99": 300,
-       "missed": 0,
-       "viol": 0
-      }
-     },
-     "load": {
-      "last": 73,
-      "min": 71,
-      "max": 78
-     },
-     "cnt": {
-      "rx_dropped": 0,
-      "imu_err": 0,
-      "btn": 0
-     }
-    }
-   ],
-   "stack_used": 408
-  },
-  "q-flash-long": {
-   "git": "cca9403e-long-step",
-   "blocks": [
-    {
-     "stat": {
-      "cli": {
-       "n": 18,
-       "min": 311,
-       "avg": 4244,
-       "max": 5111
-      },
-      "btn": {
-       "n": 0,
-       "min": 0,
-       "avg": 0,
-       "max": 0
-      },
-      "imu": {
-       "n": 1488,
-       "min": 2444,
-       "avg": 2520,
-       "max": 2569
-      },
-      "servo": {
-       "n": 373,
-       "min": 140,
-       "avg": 4078281,
-       "max": 89478476
-      },
-      "rec": {
-       "n": 252,
+       "n": 251,
        "min": 47,
-       "avg": 327,
+       "avg": 328,
        "max": 34797
       },
       "play": {
@@ -1229,28 +991,28 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 1509,
+       "n": 1479,
        "min": 1629,
-       "avg": 1644,
-       "max": 1704
+       "avg": 1647,
+       "max": 1720
       },
       "flash_prog": {
        "n": 3,
-       "min": 15745,
-       "avg": 18311,
-       "max": 19596
+       "min": 15187,
+       "avg": 18123,
+       "max": 19624
       },
       "flash_erase": {
-       "n": 1,
-       "min": 49733,
-       "avg": 49733,
-       "max": 49733
+       "n": 33,
+       "min": 45404,
+       "avg": 47940,
+       "max": 50025
       },
       "flash_read": {
        "n": 1,
-       "min": 14914,
-       "avg": 14914,
-       "max": 14914
+       "min": 14907,
+       "avg": 14907,
+       "max": 14907
       },
       "btn_latency": {
        "n": 0,
@@ -1260,9 +1022,9 @@
       },
       "cmd_latency": {
        "n": 12,
-       "min": 389238,
-       "avg": 561036,
-       "max": 733651
+       "min": 28938,
+       "avg": 29667,
+       "max": 33667
       },
       "e2e_latency": {
        "n": 0,
@@ -1274,27 +1036,275 @@
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 1542,
-       "min": -496,
-       "max": 374,
+       "n": 1491,
+       "min": -877,
+       "max": 854,
+       "p99": 100,
+       "missed": 0,
+       "viol": 4
+      },
+      "servo": {
+       "period": 20000,
+       "n": 373,
+       "min": -876,
+       "max": 854,
+       "p99": 400,
+       "missed": 0,
+       "viol": 2
+      }
+     },
+     "load": {
+      "last": 71,
+      "min": 71,
+      "max": 83
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 0,
+      "btn": 0
+     }
+    }
+   ],
+   "stack_used": 408
+  },
+  "q-flash-block": {
+   "git": "4212d1d1-block-flash",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 18,
+       "min": 387,
+       "avg": 5451,
+       "max": 8855
+      },
+      "btn": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "imu": {
+       "n": 1468,
+       "min": 2440,
+       "avg": 2520,
+       "max": 2605
+      },
+      "servo": {
+       "n": 367,
+       "min": 140,
+       "avg": 3169713,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 252,
+       "min": 48,
+       "avg": 350,
+       "max": 35619
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 1477,
+       "min": 1628,
+       "avg": 1655,
+       "max": 1721
+      },
+      "flash_prog": {
+       "n": 3,
+       "min": 19417,
+       "avg": 19495,
+       "max": 19648
+      },
+      "flash_erase": {
+       "n": 33,
+       "min": 45344,
+       "avg": 47627,
+       "max": 49539
+      },
+      "flash_read": {
+       "n": 1,
+       "min": 14585,
+       "avg": 14585,
+       "max": 14585
+      },
+      "btn_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "cmd_latency": {
+       "n": 12,
+       "min": 282657,
+       "avg": 495473,
+       "max": 708514
+      },
+      "e2e_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 1489,
+       "min": -356,
+       "max": 397,
        "p99": 200,
        "missed": 0,
        "viol": 0
       },
       "servo": {
        "period": 20000,
-       "n": 386,
-       "min": -110,
-       "max": 109,
+       "n": 372,
+       "min": -80,
+       "max": 90,
        "p99": 100,
        "missed": 0,
        "viol": 0
       }
      },
      "load": {
-      "last": 73,
+      "last": 71,
       "min": 71,
-      "max": 94
+      "max": 79
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 0,
+      "btn": 0
+     }
+    }
+   ],
+   "stack_used": 416
+  },
+  "q-flash-long": {
+   "git": "4212d1d1-long-step",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 18,
+       "min": 390,
+       "avg": 4446,
+       "max": 8689
+      },
+      "btn": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "imu": {
+       "n": 1456,
+       "min": 2441,
+       "avg": 2520,
+       "max": 2602
+      },
+      "servo": {
+       "n": 364,
+       "min": 140,
+       "avg": 3195836,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 252,
+       "min": 47,
+       "avg": 327,
+       "max": 34798
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 1465,
+       "min": 1629,
+       "avg": 1647,
+       "max": 1720
+      },
+      "flash_prog": {
+       "n": 3,
+       "min": 15179,
+       "avg": 18141,
+       "max": 19623
+      },
+      "flash_erase": {
+       "n": 1,
+       "min": 45334,
+       "avg": 45334,
+       "max": 45334
+      },
+      "flash_read": {
+       "n": 1,
+       "min": 14562,
+       "avg": 14562,
+       "max": 14562
+      },
+      "btn_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "cmd_latency": {
+       "n": 12,
+       "min": 283459,
+       "avg": 485476,
+       "max": 687437
+      },
+      "e2e_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 1477,
+       "min": -653,
+       "max": 682,
+       "p99": 300,
+       "missed": 0,
+       "viol": 2
+      },
+      "servo": {
+       "period": 20000,
+       "n": 369,
+       "min": -177,
+       "max": 116,
+       "p99": 100,
+       "missed": 0,
+       "viol": 0
+      }
+     },
+     "load": {
+      "last": 71,
+      "min": 71,
+      "max": 97
      },
      "cnt": {
       "rx_dropped": 0,
@@ -1306,25 +1316,25 @@
    "stack_used": 408
   },
   "q-optimeout": {
-   "git": "caee4538-op-timeout",
+   "git": "47377d16-op-timeout",
    "blocks": [],
    "stack_used": null
   },
   "q-optimeout-long": {
-   "git": "caee4538-long-step",
+   "git": "47377d16-long-step",
    "blocks": [],
    "stack_used": null
   },
   "q-sensor": {
-   "git": "d12c28a6",
+   "git": "4212d1d1",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 2,
-       "min": 383,
-       "avg": 804,
-       "max": 1225
+       "min": 390,
+       "avg": 2539,
+       "max": 4688
       },
       "btn": {
        "n": 0,
@@ -1333,16 +1343,16 @@
        "max": 0
       },
       "imu": {
-       "n": 1013,
-       "min": 2454,
+       "n": 1008,
+       "min": 2484,
        "avg": 2518,
-       "max": 2725
+       "max": 2603
       },
       "servo": {
-       "n": 254,
+       "n": 252,
        "min": 140,
        "avg": 182,
-       "max": 185
+       "max": 184
       },
       "rec": {
        "n": 0,
@@ -1363,10 +1373,10 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 1032,
-       "min": 1630,
+       "n": 1015,
+       "min": 1629,
        "avg": 1643,
-       "max": 1694
+       "max": 1712
       },
       "flash_prog": {
        "n": 0,
@@ -1408,18 +1418,18 @@
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 1060,
-       "min": -163,
-       "max": 158,
+       "n": 1025,
+       "min": -190,
+       "max": 160,
        "p99": 100,
        "missed": 0,
        "viol": 0
       },
       "servo": {
        "period": 20000,
-       "n": 266,
-       "min": -9,
-       "max": 8,
+       "n": 256,
+       "min": -88,
+       "max": 84,
        "p99": 100,
        "missed": 0,
        "viol": 0
@@ -1440,7 +1450,7 @@
    "stack_used": 408
   },
   "q-sensor-block": {
-   "git": "caee4538-block-sensor",
+   "git": "4212d1d1-block-sensor",
    "blocks": [
     {
      "stat": {
@@ -1458,15 +1468,15 @@
       },
       "imu": {
        "n": 640,
-       "min": 6734,
+       "min": 6735,
        "avg": 7669,
-       "max": 12134
+       "max": 12115
       },
       "servo": {
        "n": 252,
        "min": 140,
-       "avg": 188,
-       "max": 262
+       "avg": 195,
+       "max": 286
       },
       "rec": {
        "n": 0,
@@ -1489,8 +1499,8 @@
       "i2c_read": {
        "n": 645,
        "min": 5859,
-       "avg": 6918,
-       "max": 11980
+       "avg": 6919,
+       "max": 11969
       },
       "flash_prog": {
        "n": 0,
@@ -1533,20 +1543,20 @@
       "imu": {
        "period": 5000,
        "n": 651,
-       "min": 1925,
-       "max": 7300,
+       "min": 1926,
+       "max": 7301,
        "p99": 1600,
-       "missed": 95,
+       "missed": 92,
        "viol": 651
       },
       "servo": {
        "period": 20000,
-       "n": 256,
-       "min": -5896,
-       "max": 6882,
+       "n": 255,
+       "min": -5835,
+       "max": 6824,
        "p99": 1600,
        "missed": 0,
-       "viol": 119
+       "viol": 120
       }
      },
      "load": {
@@ -1556,12 +1566,12 @@
      },
      "cnt": {
       "rx_dropped": 0,
-      "imu_err": 100,
+      "imu_err": 97,
       "btn": 0
      }
     }
    ],
-   "stack_used": 408
+   "stack_used": 388
   },
   "s1": {
    "git": "4212d1d1",
@@ -1686,6 +1696,130 @@
     }
    ],
    "stack_used": 408
+  },
+  "s1-tick200": {
+   "git": "4212d1d1-tick200",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 2,
+       "min": 326,
+       "avg": 740,
+       "max": 1155
+      },
+      "btn": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "imu": {
+       "n": 2007,
+       "min": 2417,
+       "avg": 2455,
+       "max": 2519
+      },
+      "servo": {
+       "n": 502,
+       "min": 89478476,
+       "avg": 89478476,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 2015,
+       "min": 1629,
+       "avg": 1630,
+       "max": 1637
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "btn_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "cmd_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "e2e_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 2024,
+       "min": -192,
+       "max": 173,
+       "p99": 100,
+       "missed": 0,
+       "viol": 0
+      },
+      "servo": {
+       "period": 20000,
+       "n": 506,
+       "min": -126,
+       "max": 145,
+       "p99": 100,
+       "missed": 0,
+       "viol": 0
+      }
+     },
+     "load": {
+      "last": 65,
+      "min": 65,
+      "max": 65
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 0,
+      "btn": 0
+     }
+    }
+   ],
+   "stack_used": 416
   },
   "s2": {
    "git": "4212d1d1",
@@ -1812,32 +1946,32 @@
    "stack_used": 408
   },
   "s3-con-isr-p1": {
-   "git": "0fe975be-con-isr",
+   "git": "4212d1d1-con-isr",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 72,
-       "min": 326,
-       "avg": 5989,
-       "max": 29683
+       "min": 323,
+       "avg": 5699,
+       "max": 23696
       },
       "btn": {
        "n": 14,
-       "min": 195,
+       "min": 196,
        "avg": 240,
-       "max": 367
+       "max": 306
       },
       "imu": {
-       "n": 7838,
-       "min": 2491,
-       "avg": 3140,
-       "max": 8355
+       "n": 8135,
+       "min": 2500,
+       "avg": 3184,
+       "max": 9198
       },
       "servo": {
-       "n": 1960,
+       "n": 2001,
        "min": 140,
-       "avg": 77015433,
+       "avg": 77270794,
        "max": 89478476
       },
       "rec": {
@@ -1859,10 +1993,10 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 7849,
+       "n": 8147,
        "min": 1626,
-       "avg": 2274,
-       "max": 8207
+       "avg": 2333,
+       "max": 8834
       },
       "flash_prog": {
        "n": 0,
@@ -1878,62 +2012,434 @@
       },
       "flash_read": {
        "n": 84,
-       "min": 14727,
-       "avg": 15195,
-       "max": 18759
+       "min": 14771,
+       "avg": 15653,
+       "max": 45373
       },
       "btn_latency": {
        "n": 14,
        "min": 282,
-       "avg": 381,
-       "max": 972
+       "avg": 366,
+       "max": 480
       },
       "cmd_latency": {
        "n": 42,
-       "min": 59431,
-       "avg": 111500,
-       "max": 190702
+       "min": 69155,
+       "avg": 175326,
+       "max": 563046
       },
       "e2e_latency": {
        "n": 14,
-       "min": 6199,
-       "avg": 18330,
-       "max": 28084
+       "min": 13200,
+       "avg": 23465,
+       "max": 36105
       }
      },
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 7876,
-       "min": -2305,
-       "max": 3551,
+       "n": 8174,
+       "min": -2301,
+       "max": 4390,
        "p99": 1600,
        "missed": 0,
-       "viol": 1998
+       "viol": 2269
       },
       "servo": {
        "period": 20000,
-       "n": 1969,
-       "min": -19696,
-       "max": 38764,
+       "n": 2010,
+       "min": -19808,
+       "max": 470437,
        "p99": 1600,
-       "missed": 14,
-       "viol": 1509
+       "missed": 10,
+       "viol": 1589
       }
      },
      "load": {
-      "last": 100,
-      "min": 85,
-      "max": 100
+      "last": 93,
+      "min": 86,
+      "max": 97
      },
      "cnt": {
       "rx_dropped": 0,
-      "imu_err": 1063,
+      "imu_err": 989,
       "btn": 14
      }
     }
    ],
    "stack_used": 416
+  },
+  "s3-mutex-p1": {
+   "git": "4212d1d1-mutex",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 72,
+       "min": 320,
+       "avg": 5844,
+       "max": 20128
+      },
+      "btn": {
+       "n": 14,
+       "min": 207,
+       "avg": 227,
+       "max": 292
+      },
+      "imu": {
+       "n": 10808,
+       "min": 2519,
+       "avg": 3598,
+       "max": 8346
+      },
+      "servo": {
+       "n": 2648,
+       "min": 140,
+       "avg": 80219772,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 10824,
+       "min": 1625,
+       "avg": 2681,
+       "max": 8099
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 84,
+       "min": 15096,
+       "avg": 29573,
+       "max": 59910
+      },
+      "btn_latency": {
+       "n": 14,
+       "min": 291,
+       "avg": 336,
+       "max": 677
+      },
+      "cmd_latency": {
+       "n": 42,
+       "min": 183460,
+       "avg": 372553,
+       "max": 1485273
+      },
+      "e2e_latency": {
+       "n": 14,
+       "min": 15209,
+       "avg": 25276,
+       "max": 39157
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 10844,
+       "min": -2216,
+       "max": 4430,
+       "p99": 1600,
+       "missed": 0,
+       "viol": 5247
+      },
+      "servo": {
+       "period": 20000,
+       "n": 2656,
+       "min": -19803,
+       "max": 1194500,
+       "p99": 1600,
+       "missed": 22,
+       "viol": 1198
+      }
+     },
+     "load": {
+      "last": 95,
+      "min": 90,
+      "max": 100
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 2277,
+      "btn": 14
+     }
+    }
+   ],
+   "stack_used": 408
+  },
+  "s3-mutex-p2": {
+   "git": "4212d1d1-mutex",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 67,
+       "min": 388,
+       "avg": 7148,
+       "max": 38851
+      },
+      "btn": {
+       "n": 13,
+       "min": 211,
+       "avg": 248,
+       "max": 386
+      },
+      "imu": {
+       "n": 9620,
+       "min": 2515,
+       "avg": 3551,
+       "max": 8754
+      },
+      "servo": {
+       "n": 2403,
+       "min": 140,
+       "avg": 78940669,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 9636,
+       "min": 1625,
+       "avg": 2625,
+       "max": 8515
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 78,
+       "min": 15082,
+       "avg": 27763,
+       "max": 59937
+      },
+      "btn_latency": {
+       "n": 13,
+       "min": 296,
+       "avg": 331,
+       "max": 416
+      },
+      "cmd_latency": {
+       "n": 39,
+       "min": 188414,
+       "avg": 293751,
+       "max": 423552
+      },
+      "e2e_latency": {
+       "n": 13,
+       "min": 15212,
+       "avg": 24633,
+       "max": 39043
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 9663,
+       "min": -2211,
+       "max": 4566,
+       "p99": 1600,
+       "missed": 0,
+       "viol": 4341
+      },
+      "servo": {
+       "period": 20000,
+       "n": 2414,
+       "min": -19807,
+       "max": 164686,
+       "p99": 1600,
+       "missed": 27,
+       "viol": 1188
+      }
+     },
+     "load": {
+      "last": 96,
+      "min": 90,
+      "max": 99
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 1962,
+      "btn": 13
+     }
+    }
+   ],
+   "stack_used": 408
+  },
+  "s3-mutex-p3": {
+   "git": "4212d1d1-mutex",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 67,
+       "min": 388,
+       "avg": 5918,
+       "max": 20252
+      },
+      "btn": {
+       "n": 13,
+       "min": 206,
+       "avg": 259,
+       "max": 406
+      },
+      "imu": {
+       "n": 9628,
+       "min": 2516,
+       "avg": 3552,
+       "max": 8954
+      },
+      "servo": {
+       "n": 2408,
+       "min": 140,
+       "avg": 80225946,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 9644,
+       "min": 1625,
+       "avg": 2625,
+       "max": 8590
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 78,
+       "min": 15086,
+       "avg": 27019,
+       "max": 59902
+      },
+      "btn_latency": {
+       "n": 13,
+       "min": 284,
+       "avg": 329,
+       "max": 482
+      },
+      "cmd_latency": {
+       "n": 39,
+       "min": 164167,
+       "avg": 275570,
+       "max": 408731
+      },
+      "e2e_latency": {
+       "n": 13,
+       "min": 15463,
+       "avg": 26094,
+       "max": 46320
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 9671,
+       "min": -2221,
+       "max": 4178,
+       "p99": 1600,
+       "missed": 0,
+       "viol": 4370
+      },
+      "servo": {
+       "period": 20000,
+       "n": 2418,
+       "min": -19808,
+       "max": 95279,
+       "p99": 1600,
+       "missed": 20,
+       "viol": 1130
+      }
+     },
+     "load": {
+      "last": 96,
+      "min": 91,
+      "max": 100
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 1965,
+      "btn": 13
+     }
+    }
+   ],
+   "stack_used": 456
   },
   "s3-p1": {
    "git": "4212d1d1",
@@ -2431,6 +2937,130 @@
    ],
    "stack_used": 416
   },
+  "s3-tick200-p1": {
+   "git": "4212d1d1-tick200",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 72,
+       "min": 326,
+       "avg": 3988,
+       "max": 8778
+      },
+      "btn": {
+       "n": 14,
+       "min": 196,
+       "avg": 236,
+       "max": 360
+      },
+      "imu": {
+       "n": 5562,
+       "min": 2416,
+       "avg": 2554,
+       "max": 8483
+      },
+      "servo": {
+       "n": 1391,
+       "min": 140,
+       "avg": 72174623,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 5570,
+       "min": 1625,
+       "avg": 1636,
+       "max": 8351
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 84,
+       "min": 10743,
+       "avg": 13805,
+       "max": 14867
+      },
+      "btn_latency": {
+       "n": 14,
+       "min": 288,
+       "avg": 351,
+       "max": 782
+      },
+      "cmd_latency": {
+       "n": 42,
+       "min": 118260,
+       "avg": 148809,
+       "max": 182304
+      },
+      "e2e_latency": {
+       "n": 14,
+       "min": 8077,
+       "avg": 21637,
+       "max": 28082
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 5582,
+       "min": -2293,
+       "max": 3667,
+       "p99": 500,
+       "missed": 0,
+       "viol": 32
+      },
+      "servo": {
+       "period": 20000,
+       "n": 1395,
+       "min": -10954,
+       "max": 11263,
+       "p99": 300,
+       "missed": 0,
+       "viol": 6
+      }
+     },
+     "load": {
+      "last": 87,
+      "min": 80,
+      "max": 88
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 3,
+      "btn": 14
+     }
+    }
+   ],
+   "stack_used": 416
+  },
   "sc1-dump": {
    "git": "4212d1d1",
    "blocks": [
@@ -2549,6 +3179,130 @@
      "cnt": {
       "rx_dropped": 0,
       "imu_err": 0,
+      "btn": 0
+     }
+    }
+   ],
+   "stack_used": 408
+  },
+  "sc1-dump-tx": {
+   "git": "47377d16",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 6,
+       "min": 393,
+       "avg": 1993,
+       "max": 4678
+      },
+      "btn": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "imu": {
+       "n": 1700,
+       "min": 2453,
+       "avg": 2549,
+       "max": 6844
+      },
+      "servo": {
+       "n": 426,
+       "min": 140,
+       "avg": 186,
+       "max": 206
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 1707,
+       "min": 1628,
+       "avg": 1672,
+       "max": 6704
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 24,
+       "min": 14559,
+       "avg": 14895,
+       "max": 14986
+      },
+      "btn_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "cmd_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "e2e_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 1718,
+       "min": -2008,
+       "max": 2027,
+       "p99": 300,
+       "missed": 0,
+       "viol": 2
+      },
+      "servo": {
+       "period": 20000,
+       "n": 430,
+       "min": -265,
+       "max": 180,
+       "p99": 300,
+       "missed": 0,
+       "viol": 0
+      }
+     },
+     "load": {
+      "last": 86,
+      "min": 82,
+      "max": 91
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 1,
       "btn": 0
      }
     }
@@ -2804,32 +3558,32 @@
    "stack_used": 416
   },
   "sc2-btn-idle-slow": {
-   "git": "caee4538-slow-ctrl",
+   "git": "4212d1d1-slow-ctrl",
    "blocks": [
     {
      "stat": {
       "cli": {
        "n": 52,
-       "min": 319,
-       "avg": 74397,
-       "max": 1095514
+       "min": 394,
+       "avg": 117958,
+       "max": 1995569
       },
       "btn": {
        "n": 50,
        "min": 197,
-       "avg": 225,
-       "max": 381
+       "avg": 236,
+       "max": 417
       },
       "imu": {
-       "n": 5041,
-       "min": 2436,
-       "avg": 4337,
-       "max": 39367
+       "n": 6948,
+       "min": 2435,
+       "avg": 4628,
+       "max": 38815
       },
       "servo": {
-       "n": 680,
-       "min": 142,
-       "avg": 27898824,
+       "n": 735,
+       "min": 140,
+       "avg": 28006657,
        "max": 89478476
       },
       "rec": {
@@ -2851,10 +3605,10 @@
        "max": 0
       },
       "i2c_read": {
-       "n": 5119,
-       "min": 1627,
-       "avg": 3440,
-       "max": 39226
+       "n": 7024,
+       "min": 1628,
+       "avg": 3441,
+       "max": 38670
       },
       "flash_prog": {
        "n": 0,
@@ -2876,9 +3630,9 @@
       },
       "btn_latency": {
        "n": 50,
-       "min": 286,
-       "avg": 7032,
-       "max": 29705
+       "min": 285,
+       "avg": 5070,
+       "max": 28900
       },
       "cmd_latency": {
        "n": 0,
@@ -2896,36 +3650,36 @@
      "jit": {
       "imu": {
        "period": 5000,
-       "n": 5194,
+       "n": 7117,
        "min": -2443,
-       "max": 34553,
+       "max": 33933,
        "p99": 1600,
-       "missed": 284,
-       "viol": 4782
+       "missed": 393,
+       "viol": 6723
       },
       "servo": {
        "period": 20000,
-       "n": 724,
+       "n": 779,
        "min": -19811,
-       "max": 1764236,
+       "max": 6476189,
        "p99": 1600,
-       "missed": 134,
-       "viol": 724
+       "missed": 148,
+       "viol": 779
       }
      },
      "load": {
       "last": 99,
-      "min": 97,
+      "min": 98,
       "max": 100
      },
      "cnt": {
       "rx_dropped": 0,
-      "imu_err": 1451,
+      "imu_err": 1595,
       "btn": 50
      }
     }
    ],
-   "stack_used": 408
+   "stack_used": 400
   },
   "sc2-btn-long": {
    "git": "4212d1d1",
@@ -3915,6 +4669,262 @@
     }
    ],
    "stack_used": 432
+  },
+  "s3-tick200": {
+   "git": "4212d1d1-tick200",
+   "parts": [
+    "s3-tick200-p1"
+   ],
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 72,
+       "min": 326,
+       "avg": 3988,
+       "max": 8778
+      },
+      "btn": {
+       "n": 14,
+       "min": 196,
+       "avg": 236,
+       "max": 360
+      },
+      "imu": {
+       "n": 5562,
+       "min": 2416,
+       "avg": 2554,
+       "max": 8483
+      },
+      "servo": {
+       "n": 1391,
+       "min": 140,
+       "avg": 72174623,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 5570,
+       "min": 1625,
+       "avg": 1636,
+       "max": 8351
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 84,
+       "min": 10743,
+       "avg": 13805,
+       "max": 14867
+      },
+      "btn_latency": {
+       "n": 14,
+       "min": 288,
+       "avg": 351,
+       "max": 782
+      },
+      "cmd_latency": {
+       "n": 42,
+       "min": 118260,
+       "avg": 148809,
+       "max": 182304
+      },
+      "e2e_latency": {
+       "n": 14,
+       "min": 8077,
+       "avg": 21637,
+       "max": 28082
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 5582,
+       "min": -2293,
+       "max": 3667,
+       "p99": 500,
+       "missed": 0,
+       "viol": 32
+      },
+      "servo": {
+       "period": 20000,
+       "n": 1395,
+       "min": -10954,
+       "max": 11263,
+       "p99": 300,
+       "missed": 0,
+       "viol": 6
+      }
+     },
+     "load": {
+      "last": 87,
+      "min": 80,
+      "max": 88
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 3,
+      "btn": 14
+     }
+    }
+   ],
+   "stack_used": 416
+  },
+  "s3-mutex": {
+   "git": "4212d1d1-mutex",
+   "parts": [
+    "s3-mutex-p1",
+    "s3-mutex-p2",
+    "s3-mutex-p3"
+   ],
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 206,
+       "min": 320,
+       "avg": 6292,
+       "max": 38851
+      },
+      "btn": {
+       "n": 40,
+       "min": 206,
+       "avg": 244,
+       "max": 406
+      },
+      "imu": {
+       "n": 30056,
+       "min": 2515,
+       "avg": 3568,
+       "max": 8954
+      },
+      "servo": {
+       "n": 7459,
+       "min": 140,
+       "avg": 79809688,
+       "max": 89478476
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 30104,
+       "min": 1625,
+       "avg": 2645,
+       "max": 8590
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 240,
+       "min": 15082,
+       "avg": 28155,
+       "max": 59937
+      },
+      "btn_latency": {
+       "n": 40,
+       "min": 284,
+       "avg": 332,
+       "max": 677
+      },
+      "cmd_latency": {
+       "n": 120,
+       "min": 164167,
+       "avg": 315423,
+       "max": 1485273
+      },
+      "e2e_latency": {
+       "n": 40,
+       "min": 15209,
+       "avg": 25333,
+       "max": 46320
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 30178,
+       "min": -2221,
+       "max": 4566,
+       "p99": 1600,
+       "missed": 0,
+       "viol": 13958
+      },
+      "servo": {
+       "period": 20000,
+       "n": 7488,
+       "min": -19808,
+       "max": 1194500,
+       "p99": 1600,
+       "missed": 69,
+       "viol": 3516
+      }
+     },
+     "load": {
+      "last": 96,
+      "min": 90,
+      "max": 100
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 6204,
+      "btn": 40
+     }
+    }
+   ],
+   "stack_used": 456
   }
  },
  "wire": {
@@ -4142,8 +5152,8 @@
   "rec_pages": 25,
   "rec_dur_us": 60128545,
   "play_samples": 3007,
-  "play_dur_us": 60618399,
-  "diff_ms": 489.85,
+  "play_dur_us": 60158410,
+  "diff_ms": 29.86,
   "dump_samples": 3007,
   "dump_pages": 25,
   "dump_crc": "OK"

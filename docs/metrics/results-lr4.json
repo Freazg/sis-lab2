@@ -3451,6 +3451,130 @@
    ],
    "stack_used": 864
   },
+  "sc1-dump-tx": {
+   "git": "lab4",
+   "blocks": [
+    {
+     "stat": {
+      "cli": {
+       "n": 5,
+       "min": 155,
+       "avg": 460,
+       "max": 1625
+      },
+      "btn": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "imu": {
+       "n": 2251,
+       "min": 2496,
+       "avg": 2541,
+       "max": 2555
+      },
+      "servo": {
+       "n": 563,
+       "min": 125,
+       "avg": 205,
+       "max": 210
+      },
+      "rec": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "play": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "loop": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "i2c_read": {
+       "n": 2263,
+       "min": 1628,
+       "avg": 1630,
+       "max": 1677
+      },
+      "flash_prog": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_erase": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "flash_read": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "btn_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "cmd_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      },
+      "e2e_latency": {
+       "n": 0,
+       "min": 0,
+       "avg": 0,
+       "max": 0
+      }
+     },
+     "jit": {
+      "imu": {
+       "period": 5000,
+       "n": 2281,
+       "min": -1052,
+       "max": 1038,
+       "p99": 200,
+       "missed": 0,
+       "viol": 12
+      },
+      "servo": {
+       "period": 20000,
+       "n": 570,
+       "min": -172,
+       "max": 155,
+       "p99": 200,
+       "missed": 0,
+       "viol": 0
+      }
+     },
+     "load": {
+      "last": 100,
+      "min": 88,
+      "max": 100
+     },
+     "cnt": {
+      "rx_dropped": 0,
+      "imu_err": 0,
+      "btn": 0
+     }
+    }
+   ],
+   "stack_used": 864
+  },
   "sc1-erase": {
    "git": "lab4",
    "blocks": [

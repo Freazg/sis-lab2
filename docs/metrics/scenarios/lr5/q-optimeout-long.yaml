@@ -22,11 +22,10 @@ steps:
   - delay: 300ms
   - write-serial: "mode rec\n"
   - wait-serial: 'MODE,REC'
-  - delay: 30ms
-  - delay: 1000ms
+  - delay: 500ms
   - write-serial: "mode hold\n"
-  - wait-serial: 'MODE,HOLD'
-  - delay: 30ms
+  - wait-serial: 'REC,DONE'
+  - delay: 100ms
   - write-serial: "dump\n"
   - wait-serial: 'DUMP,END'
   - delay: 100ms

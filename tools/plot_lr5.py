@@ -64,10 +64,10 @@ def ao_timeline():
         o.append(f'<text x="10" y="{yy - 6}">{n}</text>')
         from plot_lr3 import trace  # noqa: E402
         o.append(trace(sig[n], t0, t1, yy, x))
-    for v, txt in ((press, "B1"), (r, f"реакція {(r - press) / 1e6:.2f} мс")):
+    for v, txt, dx, anchor in ((press, "B1", -4, "end"), (r, f"реакція {(r - press) / 1e6:.2f} мс", 4, "start")):
         o.append(f'<line x1="{x(v):.1f}" y1="{y0}" x2="{x(v):.1f}" y2="{top + ROW * len(names)}" stroke="#b91c1c" '
                  'stroke-dasharray="4 3"/>')
-        o.append(f'<text x="{x(v) + 4:.1f}" y="{y0 - 4}" fill="#b91c1c">{txt}</text>')
+        o.append(f'<text x="{x(v) + dx:.1f}" y="{y0 - 4}" fill="#b91c1c" text-anchor="{anchor}">{txt}</text>')
     for k in range(0, 21, 2):
         tx = t0 + k * 1_000_000
         o.append(f'<text x="{x(tx) - 8:.1f}" y="{h - 26}" fill="#555">{k - 6}</text>')

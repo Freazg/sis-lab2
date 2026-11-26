@@ -31,7 +31,7 @@ deactivate T
 == натискання B1 ==
 ISR -> C : BUTTON (мітка першого спаду)
 activate C #FDECEC
-note right of C : витісняє Traj/Console одразу після\nportYIELD_FROM_ISR: реакція ⟨t⟩ мс (P_REACT)
+note right of C : витісняє Traj/Console одразу після\nportYIELD_FROM_ISR: реакція 0,30 мс (BTN → P_REACT)
 C -> C : NEXT (LIFO, першою в черзі)
 C -> C : live → hold: entry / enter_mode(HOLD)
 C -> V : MODE(HOLD)

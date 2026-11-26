@@ -1,0 +1,37 @@
+@startuml traj-op
+!include style.iuml
+title AO Traj (2/2: довгі операції dump, erase, сканування) — App/trajectory.c\nсуперстан traj і стан idle — діаграма traj
+
+state traj {
+  traj : TIMEOUT (POLL) / опитування BUSY; FLASH_READY собі (LIFO)
+  traj : STATUS / + rec -> Console
+  traj : CMD [dump|erase] / ERR,busy (друга довга операція)
+  traj : ST, REC_START, PLAY_START / QActive_defer
+  traj : TEXT_ACK, OP_TIMEOUT / ігноруються (запізнілі)
+  state idle {
+    idle : entry / recall_all
+  }
+  state op {
+    op : entry / arm OP_TIMEOUT (TRAJ_OP_TIMEOUT_MS)
+    op : exit / disarm OP_TIMEOUT
+    op : OP_TIMEOUT / ERR,timeout,op=...
+    state walking {
+      walking : entry / FLASH_READY собі (LIFO)
+      walking : FLASH_READY / walk_page(): scan або dump
+      walking : TEXT_ACK, TIMEOUT / наступна порція DUMP
+    }
+    state erasing {
+      erasing : entry, FLASH_READY / наступний сектор: flash_start
+    }
+  }
+  state aborting
+  idle --> walking : SCAN / kind = scan
+  idle --> walking : CMD [dump] / kind = dump
+  idle --> erasing : CMD [erase]
+  walking --> idle : FLASH_READY [сторінок більше немає] /\n    DUMP,END або TRAJ і READY -> Controller
+  erasing --> idle : FLASH_READY [16 секторів] / ERASE,DONE
+  op --> aborting : OP_TIMEOUT [флеш зайнята]
+  op --> idle : OP_TIMEOUT [флеш вільна]
+  aborting --> idle : FLASH_READY
+}
+@enduml

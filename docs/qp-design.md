@@ -164,8 +164,8 @@ QP/C v8.1.6 (сабмодуль `firmware/Middlewares/qpc`, порт `ports/free
 
 | N | Збірка | Що змінено | Сценарій |
 |---:|---|---|---|
-| 1 | `faults` | `fault invmutex\|invsem` — інверсія з AO-власником (вище за клієнта / на своєму пріоритеті), `fault starve`, `fault qflood` (`POST_X` з запасом) | §9.2, §9.3.4 |
-| 2 | `mutex` | Sensor і Traj ділять «шину» під м'ютексом FreeRTOS, Traj тримає його до кінця запису у флеш; `fault invmutex\|invsem` — м'ютекс і семафор, як у ЛР4 | §9.3.1 |
+| 1 | `faults` | `fault invmutex`/`invsem` — інверсія з AO-власником (вище за клієнта / на своєму пріоритеті), `fault starve`, `fault qflood` (`POST_X` з запасом) | §9.2, §9.3.4 |
+| 2 | `mutex` | Sensor і Traj ділять «шину» під м'ютексом FreeRTOS, Traj тримає його до кінця запису у флеш; `fault invmutex`/`invsem` — м'ютекс і семафор, як у ЛР4 | §9.3.1 |
 | 3 | `block-flash` | Traj чекає BUSY у обробнику: `while (busy) vTaskDelay(1)` | §9.3.2 |
 | 4 | `block-sensor` | власник I²C чекає в обробнику 5 мс | §9.3.2 |
 | 5 | `op-timeout` | таймаут довгої операції 200 мс | §9.3.6, база §9.3.3 |

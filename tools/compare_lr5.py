@@ -172,7 +172,7 @@ def main():
     add("Джитер IMU під час стирання 16 секторів", "6.2.1", each(c.jit, "sc1-erase", "max"), "us", "≤ 0,5 мс",
         "лічильник МК", need=500)
     f8 = [(x.get("fr08") or {}).get("diff_ms") for x in r]
-    add("FR-08: |тривалість PLAY − REC|, 60 с", "fr07-08", [v and round(abs(v) * 1000) for v in f8], "us",
+    add("FR-08: модуль різниці тривалостей PLAY і REC, 60 с", "fr07-08", [v and round(abs(v) * 1000) for v in f8], "us",
         "≤ 20 мс (FR-08)", "мітки МК REC/PLAY,DONE", need=20000)
     for s in ("s1", "s2", "s3"):
         add("Завантаження CPU, max", s.upper(), each(c.load_max, s), "pct", "—",
@@ -336,6 +336,12 @@ def scenarios_9():
     ts = c.os_tasks(stv)
     b = blk_of(stv)
     o += ["### Голодування", ""]
+    s4 = c.log("lr4", "os-starve")
+    m4 = re.search(r"STARVE,flag_seen=(\d+),waited_ms=(\d+)", s4)
+    t4 = c.os_tasks(s4)
+    if m4 and t4:
+        o.append(f"ЛР4: `cli` (3) {m4[2]} мс активно чекав прапорця від `long` (1), побачено: {m4[1]}. Частка процесора: "
+                 + ", ".join(f"{k} {v} %" for k, v in sorted(t4["share"].items(), key=lambda kv: -kv[1])) + ".")
     if m:
         o.append(f"Controller (6) {m[2]} мс надсилав собі подію: {m[1]} подій, кожна — короткий RTC-крок.")
     if ts:
@@ -349,6 +355,9 @@ def scenarios_9():
     pl = re.findall(r"FATAL[^\r\n]*", lg5("os-pool1"))
     o += ["### Вичерпання черги і пулу (§9.3.4, §9.3.5)", "",
           "| Збірка | Що | Результат |", "|---|---|---|"]
+    q4 = re.findall(r"QFLOOD,timeout_ms=(\d+),depth=(\d+),sent=(\d+),lost=(\d+),producer_us=(\d+)", c.log("lr4", "os-qflood"))
+    for t_, d_, s_, l_, p_ in q4:
+        o.append(f"| ЛР4 | 50 записів у `q_log` ({d_}), timeout {t_} мс | надіслано {s_}, втрачено {l_}, відправник {c.fmt_us(int(p_))} |")
     if qf:
         o.append(f"| faults | 50 подій з переривання тіку в чергу Servo ({qf[1]}), `QACTIVE_POST_X_FROM_ISR`, запас 1 | "
                  f"надіслано {qf[2]}, втрачено {qf[3]} з лічильником, найбільше заповнення {qf[4]}/{qf[1]} |")
@@ -421,7 +430,8 @@ def scenarios_9():
         t = lg5(n)
         if not t:
             continue
-        lines = [x for x in re.findall(r"(ERR,timeout,op=\w+|DUMP,END[^\r\n]*|ERASE,DONE[^\r\n]*)", t)]
+        lines = [x for x in re.findall(r"(ERR,timeout,op=(?:dump|erase)|DUMP,END,session=\d+,samples=\d+,pages=\d+,crc=\w+|"
+                                       r"ERASE,DONE,sectors=\d+)", t)]
         o.append(f"**{title}**, таймаут 200 мс: " + "; ".join(lines) + f" (`runs-lr5/{n}.log`).")
         s = vcd("lr5", n)
         if s:
