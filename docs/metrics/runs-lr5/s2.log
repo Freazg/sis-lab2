@@ -1,0 +1,97 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239454
+MODE,RECTASKS,BEGIN,t_us=466827
+Ctrl   	14960		3%
+Sensor 	148484		31%
+Servo  	28232		6%
+Console	25325		5%
+Traj   	47238		10%
+IDLE   	220633		47%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=367
+TASKS,ENDSTATS,RESETSTATUS,mode=REC,t_ms=1566,pitch_cdeg=0,roll_cdeg=2902,pan_cdeg=11847,tilt_cdeg=9000,imu=OK,rec=57
+STATUS,mode=REC,t_ms=3566,pitch_cdeg=626,roll_cdeg=2890,pan_cdeg=11847,tilt_cdeg=9483,imu=OK,rec=157
+STATUS,mode=REC,t_ms=5566,pitch_cdeg=1205,roll_cdeg=2618,pan_cdeg=11691,tilt_cdeg=10132,imu=OK,rec=257
+STATUS,mode=REC,t_ms=7566,pitch_cdeg=1639,roll_cdeg=2190,pan_cdeg=11216,tilt_cdeg=10607,imu=OK,rec=357
+STATUS,mode=REC,t_ms=9566,pitch_cdeg=1899,roll_cdeg=1630,pan_cdeg=10716,tilt_cdeg=10758,imu=OK,rec=457
+STATUS,mode=REC,t_ms=11566,pitch_cdeg=1941,roll_cdeg=964,pan_cdeg=10050,tilt_cdeg=10910,imu=OK,rec=557
+STATUS,mode=REC,t_ms=13566,pitch_cdeg=1825,roll_cdeg=221,pan_cdeg=9365,tilt_cdeg=10910,imu=OK,rec=657
+STATUS,mode=REC,t_ms=15566,pitch_cdeg=1462,roll_cdeg=-503,pan_cdeg=8524,tilt_cdeg=10588,imu=OK,rec=757
+STATUS,mode=REC,t_ms=17566,pitch_cdeg=936,roll_cdeg=-1214,pan_cdeg=7870,tilt_cdeg=9941,imu=OK,rec=857
+STATUS,mode=REC,t_ms=19566,pitch_cdeg=294,roll_cdeg=-1841,pan_cdeg=7231,tilt_cdeg=9441,imu=OK,rec=957
+STATUS,mode=REC,t_ms=21566,pitch_cdeg=-345,roll_cdeg=-2343,pan_cdeg=6741,tilt_cdeg=8741,imu=OK,rec=1057
+STATUS,mode=REC,t_ms=23566,pitch_cdeg=-974,roll_cdeg=-2704,pan_cdeg=6422,tilt_cdeg=8099,imu=OK,rec=1157
+STATUS,mode=REC,t_ms=25566,pitch_cdeg=-1478,roll_cdeg=-2901,pan_cdeg=6115,tilt_cdeg=7606,imu=OK,rec=1257
+STATUS,mode=REC,t_ms=27566,pitch_cdeg=-1816,roll_cdeg=-2912,pan_cdeg=6115,tilt_cdeg=7289,imu=OK,rec=1357
+STATUS,mode=REC,t_ms=29566,pitch_cdeg=-1952,roll_cdeg=-2794,pan_cdeg=6115,tilt_cdeg=7134,imu=OK,rec=1457
+STATUS,mode=REC,t_ms=31566,pitch_cdeg=-1918,roll_cdeg=-2447,pan_cdeg=6432,tilt_cdeg=7134,imu=OK,rec=1557
+STATUS,mode=REC,t_ms=33566,pitch_cdeg=-1637,roll_cdeg=-1961,pan_cdeg=6896,tilt_cdeg=7285,imu=OK,rec=1657
+STATUS,mode=REC,t_ms=35566,pitch_cdeg=-1173,roll_cdeg=-1356,pan_cdeg=7558,tilt_cdeg=7767,imu=OK,rec=1757
+STATUS,mode=REC,t_ms=37566,pitch_cdeg=-576,roll_cdeg=-655,pan_cdeg=8221,tilt_cdeg=8276,imu=OK,rec=1857
+STATUS,mode=REC,t_ms=39570,pitch_cdeg=53,roll_cdeg=71,pan_cdeg=9033,tilt_cdeg=8959,imu=OK,rec=1957
+STATUS,mode=REC,t_ms=41566,pitch_cdeg=719,roll_cdeg=824,pan_cdeg=9726,tilt_cdeg=9633,imu=OK,rec=2057
+STATUS,mode=REC,t_ms=43566,pitch_cdeg=1280,roll_cdeg=1499,pan_cdeg=10411,tilt_cdeg=10280,imu=OK,rec=2157
+STATUS,mode=REC,t_ms=45566,pitch_cdeg=1694,roll_cdeg=2074,pan_cdeg=11069,tilt_cdeg=10596,imu=OK,rec=2257
+MODE,HOLDREC,DONE,session=1,samples=2307,pages=19,dur_us=46128816
+STATS,BEGIN
+STAT name=cli n=26 min_us=391 avg_us=8045 max_us=9013
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=9221 min_us=2499 avg_us=2637 max_us=2824
+STAT name=servo n=2306 min_us=140 avg_us=194194 max_us=89478476
+STAT name=rec n=2301 min_us=43 avg_us=338 max_us=39932
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=9230 min_us=1628 avg_us=1652 max_us=1719
+STAT name=flash_prog n=19 min_us=19410 avg_us=20001 max_us=20114
+STAT name=flash_erase n=1 min_us=49808 avg_us=49808 max_us=49808
+STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=23 min_us=26859 avg_us=27424 max_us=27797
+STAT name=e2e_latency n=13 min_us=18245 avg_us=34027 max_us=78260
+JITTER name=imu period_us=5000 n=9242 min_us=-236 max_us=252 p99_us=100 missed=0 viol=0
+JITTER name=servo period_us=20000 n=2310 min_us=-248 max_us=231 p99_us=200 missed=0 viol=0
+LOAD pct=74 min=73 max=76
+CNT rx_dropped=0 imu_err=0 btn=0
+HIST name=imu bin_us=100 9183 55 12 0 0 0 0 0 0 0 0 0 0 0 0 0
+STATS,ENDSTACK used=408 reserved=1024
+TASKS,BEGIN,t_us=46860984
+Ctrl   	29296		<1%
+Sensor 	28550117		60%
+Servo  	4457338		9%
+Console	145792		<1%
+Traj   	1263998		2%
+IDLE   	12433818		26%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=30757
+TASKS,ENDSTACK task=Ctrl free_min_words=42 size_words=128
+STACK task=Sensor free_min_words=41 size_words=160
+STACK task=Servo free_min_words=19 size_words=128
+STACK task=Console free_min_words=37 size_words=192
+STACK task=Traj free_min_words=49 size_words=160
+STACK task=IDLE free_min_words=56 size_words=112
+STACK task=MSP used=408 reserved=1024
+HEAP free=0 min_ever_free=0 total=0
+QUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=1/6
+QUEUE Servo max_used=2/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=3/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=16/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=0

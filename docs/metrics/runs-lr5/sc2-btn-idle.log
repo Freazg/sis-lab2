@@ -1,0 +1,123 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239454
+MODE,LIVETASKS,BEGIN,t_us=401813
+Ctrl   	14637		3%
+Sensor 	110549		27%
+Servo  	21844		5%
+Console	24834		6%
+Traj   	31448		7%
+IDLE   	213470		53%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=291
+TASKS,ENDSTATS,RESETMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVEMODE,HOLD
+MODE,LIVESTATS,BEGIN
+STAT name=cli n=52 min_us=393 avg_us=7581 max_us=19800
+STAT name=btn n=50 min_us=201 avg_us=233 max_us=350
+STAT name=imu n=2180 min_us=2438 avg_us=2668 max_us=8628
+STAT name=servo n=545 min_us=140 avg_us=37597490 max_us=89478476
+STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=2188 min_us=1626 avg_us=1820 max_us=8495
+STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=50 min_us=279 avg_us=360 max_us=1040
+STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=5000 n=2198 min_us=-2289 max_us=3886 p99_us=1600 missed=0 viol=201
+JITTER name=servo period_us=20000 n=549 min_us=-10678 max_us=10682 p99_us=1600 missed=0 viol=26
+LOAD pct=75 min=71 max=75
+CNT rx_dropped=0 imu_err=58 btn=50
+HIST name=imu bin_us=100 1765 57 23 66 94 32 18 5 7 1 5 2 5 1 4 121
+STATS,ENDSTACK used=416 reserved=1024
+TASKS,BEGIN,t_us=11566568
+Ctrl   	200666		1%
+Sensor 	6923317		59%
+Servo  	924952		7%
+Console	213523		1%
+Traj   	31448		<1%
+IDLE   	3287658		28%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=7559
+TASKS,ENDSTACK task=Ctrl free_min_words=6 size_words=128
+STACK task=Sensor free_min_words=41 size_words=160
+STACK task=Servo free_min_words=19 size_words=128
+STACK task=Console free_min_words=46 size_words=192
+STACK task=Traj free_min_words=49 size_words=160
+STACK task=IDLE free_min_words=41 size_words=112
+STACK task=MSP used=416 reserved=1024
+HEAP free=0 min_ever_free=0 total=0
+QUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=1/6
+QUEUE Servo max_used=4/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=1/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=17/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=0

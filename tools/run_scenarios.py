@@ -479,7 +479,9 @@ def q_optimeout(long_step=False):
     операції. erase: у op-timeout зупиняється після таймауту, у long-step — ні (крок не переривається)."""
     steps = start() + record_first(4) + set_mode("live") + cmd("dump") + wait("ERR,timeout,op=dump")
     steps += delay(5) + cmd("dump") + wait("ERR,timeout,op=dump") + delay(300)
-    steps += record_first(1) + cmd("dump") + wait("DUMP,END") + delay(100)
+    # короткий запис 0,5 с (≈ 25 рядків, ≈ 0,1 с друку): dump має вкластися в таймаут 200 мс і закінчитися DUMP,END
+    steps += cmd("mode rec") + wait("MODE,REC") + delay(500) + cmd("mode hold") + wait("REC,DONE") + delay(100)
+    steps += cmd("dump") + wait("DUMP,END") + delay(100)
     steps += cmd("erase") + wait("ERASE,DONE" if long_step else "ERR,timeout,op=erase") + delay(200)
     steps += cmd("status") + wait("STATUS,") + delay(50) + cmd("dump") + wait("DUMP,END") + delay(100)
     return steps
@@ -495,6 +497,9 @@ SCENARIOS = {
     "s3-p3": (s3_part(2), BASE_CHANNELS, 90000),
     "sc1-erase": (sc1_erase, BASE_CHANNELS, 12000),
     "sc1-dump": (sc1_dump, BASE_CHANNELS, 30000),
+    # ЛР5 §9.4 «час довгої операції»: той самий сценарій зі щупом VCP_TX — від команди до рядка DUMP,END для трьох
+    # прошивок однаково (у ЛР5 P_LONG піднятий лише на читання сторінки, а не на весь dump)
+    "sc1-dump-tx": (sc1_dump, ["VCP_RX", "VCP_TX", "P_LONG", "P_IMU", "P_REACT", "BTN", "MARK", "PWM_PAN"], 30000),
     "sc2-btn-idle": (sc2_btn_idle, BASE_CHANNELS, 25000),
     "sc2-btn-long": (sc2_btn_long, BASE_CHANNELS, 60000),
     "sc3-flood": (sc3_flood, None, 40000),

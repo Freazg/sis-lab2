@@ -1,0 +1,64 @@
+name: 'q-flash-block'
+version: 1
+author: 'tools/run_scenarios.py'
+steps:
+  - wait-serial: 'READY'
+  - delay: 100ms
+  - write-serial: "mode live\n"
+  - wait-serial: 'MODE,LIVE'
+  - delay: 30ms
+  - write-serial: "tasks\n"
+  - wait-serial: 'TASKS,END'
+  - delay: 10ms
+  - write-serial: "stats reset\n"
+  - wait-serial: 'STATS,RESET'
+  - delay: 10ms
+  - write-serial: "erase\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - wait-serial: 'ERASE,DONE'
+  - delay: 200ms
+  - write-serial: "erase\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - delay: 100ms
+  - write-serial: "status\n"
+  - wait-serial: 'ERASE,DONE'
+  - delay: 200ms
+  - write-serial: "mode rec\n"
+  - wait-serial: 'MODE,REC'
+  - delay: 30ms
+  - delay: 5000ms
+  - write-serial: "mode hold\n"
+  - wait-serial: 'MODE,HOLD'
+  - delay: 30ms
+  - delay: 200ms
+  - write-serial: "stats\n"
+  - wait-serial: 'STATS,END'
+  - delay: 20ms
+  - write-serial: "mem\n"
+  - delay: 30ms
+  - write-serial: "tasks\n"
+  - wait-serial: 'TASKS,END'
+  - delay: 10ms
+  - write-serial: "qstat\n"
+  - wait-serial: 'LOST lines'
+  - delay: 10ms

@@ -1,0 +1,34 @@
+name: 'dbg-rx'
+version: 1
+author: 'tools/run_scenarios.py'
+steps:
+  - wait-serial: 'READY'
+  - delay: 100ms
+  - write-serial: "mode live\n"
+  - wait-serial: 'MODE,LIVE'
+  - delay: 30ms
+  - write-serial: "fault invmutex\n"
+  - delay: 137ms
+  - write-serial: "fault invmutex\n"
+  - delay: 140ms
+  - write-serial: "fault invmutex\n"
+  - delay: 143ms
+  - write-serial: "fault invmutex\n"
+  - delay: 146ms
+  - write-serial: "fault invmutex\n"
+  - delay: 149ms
+  - write-serial: "fault invmutex\n"
+  - delay: 152ms
+  - write-serial: "fault invmutex\n"
+  - delay: 155ms
+  - write-serial: "fault invmutex\n"
+  - delay: 158ms
+  - write-serial: "fault invmutex\n"
+  - delay: 161ms
+  - write-serial: "fault invmutex\n"
+  - delay: 164ms
+  - write-serial: "fault invmutex\n"
+  - delay: 167ms
+  - write-serial: "fault invmutex\n"
+  - delay: 170ms
+  - delay: 200ms

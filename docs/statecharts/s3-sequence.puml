@@ -1,0 +1,57 @@
+@startuml s3-sequence
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+title Фрагмент S3: натискання B1 посеред dump (ЛР5)\nпідтверджено записом аналізатора: docs/lab_5/img/ao_timeline.svg (сценарій os-trace)
+
+participant "EXTI13\n(ISR)" as ISR
+participant "Controller\n(6)" as C #FDECEC
+participant "Sensor\n(5)" as S #E8F0FB
+participant "Servo\n(4)" as V
+participant "Console\n(3)" as K #E6F4F1
+participant "Traj\n(2)" as T #FDF3E1
+participant "IDLE\n(0, хук)" as I
+
+== dump триває: Traj читає сторінку і віддає порцію рядків ==
+T -> K : TEXT (порція DUMP, ack = Traj)
+activate K
+K -> K : con_tx_start (байти — переривання TXE)
+deactivate K
+note over S : TICK кожні 5 мс: Sensor витісняє Traj і Console\n(читання I2C ≈ 2,5 мс у моделі)
+S -> V : ORIENT
+I -> K : TX_DONE (порцію передано)
+activate K
+K -> T : TEXT_ACK
+deactivate K
+activate T
+T -> K : TEXT (наступна порція)
+deactivate T
+
+== натискання B1 ==
+ISR -> C : BUTTON (мітка першого спаду)
+activate C #FDECEC
+note right of C : витісняє Traj/Console одразу після\nportYIELD_FROM_ISR: реакція ⟨t⟩ мс (P_REACT)
+C -> C : NEXT (LIFO, першою в черзі)
+C -> C : live → hold: entry / enter_mode(HOLD)
+C -> V : MODE(HOLD)
+C -> K : TEXT "MODE,HOLD"
+deactivate C
+activate V
+V -> V : following → holding
+deactivate V
+note over T : dump не переривається: Traj бере процесор\nлише коли всі вищі AO чекають подій
+I -> K : LINE "status" (хук простою)
+activate K
+K -> C : STATUS (ланцюжок)
+deactivate K
+C -> S : STATUS (+ mode)
+S -> V : STATUS (+ нахил)
+V -> T : STATUS (+ кути серво)
+T -> K : STATUS (+ rec)
+activate K
+K -> K : рядок STATUS -> передача
+deactivate K
+== dump закінчується ==
+T -> K : TEXT "DUMP,END,…,crc=OK"
+@enduml

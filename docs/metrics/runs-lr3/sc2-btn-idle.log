@@ -65,23 +65,23 @@ MODE,LIVEMODE,HOLD
 MODE,LIVEMODE,HOLD
 MODE,LIVEMODE,HOLD
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=185 min_us=25 avg_us=442 max_us=1741
-STAT name=btn n=50 min_us=1180 avg_us=1216 max_us=1266
-STAT name=imu n=2082 min_us=2418 avg_us=2433 max_us=2577
-STAT name=servo n=521 min_us=57 avg_us=126 max_us=211
+STAT name=cli n=190 min_us=26 avg_us=430 max_us=1741
+STAT name=btn n=50 min_us=1185 avg_us=1214 max_us=1268
+STAT name=imu n=2081 min_us=2418 avg_us=2433 max_us=2583
+STAT name=servo n=521 min_us=56 avg_us=126 max_us=212
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
-STAT name=loop n=43758 min_us=98 avg_us=223 max_us=4161
-STAT name=i2c_read n=2082 min_us=1632 avg_us=1640 max_us=1661
+STAT name=loop n=43733 min_us=98 avg_us=223 max_us=4179
+STAT name=i2c_read n=2081 min_us=1631 avg_us=1640 max_us=1659
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=50 min_us=13 avg_us=717 max_us=2712
+STAT name=btn_latency n=50 min_us=19 avg_us=626 max_us=2573
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=2081 min_us=-1524 max_us=1502 p99_us=1300 missed=0 viol=46
-JITTER name=servo period_us=20000 n=520 min_us=-2948 max_us=2610 p99_us=1600 missed=0 viol=117
+JITTER name=imu period_us=5000 n=2080 min_us=-1525 max_us=1610 p99_us=1300 missed=0 viol=49
+JITTER name=servo period_us=20000 n=520 min_us=-2547 max_us=3139 p99_us=1600 missed=0 viol=122
 LOAD pct=50 min=50 max=50
 CNT rx_dropped=0 imu_err=0 btn=50
-HIST name=imu bin_us=100 1864 76 73 14 8 4 6 2 2 3 2 5 7 3 10 2
+HIST name=imu bin_us=100 1870 59 80 17 4 5 4 8 3 2 0 2 6 9 6 5
 STATS,ENDSTACK used=912 reserved=1024

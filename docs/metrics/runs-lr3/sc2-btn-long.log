@@ -9488,7 +9488,8 @@ DUMP,86,900,900
 DUMP,87,900,900
 DUMP,88,900,900
 DUMP,89,900,900
-DUMP,90,900,900DUMP,91,900,900
+DUMP,90,900,900
+DUMP,91,900,900
 DUMP,92,900,900
 DUMP,93,900,900
 DUMP,94,900,900
@@ -10214,22 +10215,22 @@ DUMP,201,900,900
 DUMP,END,session=1,samples=202,pages=2,crc=OK
 MODE,HOLD
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=201 min_us=26 avg_us=106071 max_us=425103
-STAT name=btn n=50 min_us=1188 avg_us=1200 max_us=1209
+STAT name=cli n=202 min_us=25 avg_us=105544 max_us=425135
+STAT name=btn n=50 min_us=1188 avg_us=1202 max_us=1211
 STAT name=imu n=703 min_us=2420 avg_us=2435 max_us=2465
-STAT name=servo n=201 min_us=58 avg_us=124 max_us=178
+STAT name=servo n=201 min_us=58 avg_us=123 max_us=176
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
-STAT name=loop n=14258 min_us=99 avg_us=1724 max_us=428955
-STAT name=i2c_read n=703 min_us=1631 avg_us=1639 max_us=1653
+STAT name=loop n=14258 min_us=99 avg_us=1724 max_us=428976
+STAT name=i2c_read n=703 min_us=1634 avg_us=1639 max_us=1652
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=50 min_us=148424 avg_us=274132 max_us=409569
+STAT name=btn_latency n=50 min_us=148386 avg_us=274121 max_us=409044
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=702 min_us=-1659 max_us=425801 p99_us=1600 missed=50 viol=51
-JITTER name=servo period_us=20000 n=200 min_us=-72 max_us=415738 p99_us=1600 missed=50 viol=50
+JITTER name=imu period_us=5000 n=702 min_us=-1659 max_us=425839 p99_us=1600 missed=50 viol=51
+JITTER name=servo period_us=20000 n=200 min_us=-75 max_us=415780 p99_us=1600 missed=50 viol=50
 LOAD pct=95 min=92 max=95
 CNT rx_dropped=0 imu_err=0 btn=50
 HIST name=imu bin_us=100 651 0 0 0 0 0 0 0 0 0 0 0 0 0 0 51

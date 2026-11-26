@@ -3053,7 +3053,7 @@ DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
 STATUS,mode=LIVE,t_ms=17661,pitch_cdeg=0,roll_cdeg=-626,pan_cdeg=8393,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=17672,pitch_cdeg=0,roll_cdeg=-626,pan_cdeg=8393,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=17673,pitch_cdeg=0,roll_cdeg=-626,pan_cdeg=8393,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=LIVE,t_ms=17684,pitch_cdeg=0,roll_cdeg=-626,pan_cdeg=8393,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVEDUMP,0,900,900
@@ -3559,7 +3559,7 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=18870,pitch_cdeg=0,roll_cdeg=714,pan_cdeg=9621,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=18869,pitch_cdeg=0,roll_cdeg=714,pan_cdeg=9621,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=LIVE,t_ms=18880,pitch_cdeg=0,roll_cdeg=714,pan_cdeg=9621,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=LIVE,t_ms=18891,pitch_cdeg=0,roll_cdeg=714,pan_cdeg=9621,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
@@ -4613,7 +4613,8 @@ DUMP,32,900,900
 DUMP,33,900,900
 DUMP,34,900,900
 DUMP,35,900,900
-DUMP,36,900,900DUMP,37,900,900
+DUMP,36,900,900
+DUMP,37,900,900
 DUMP,38,900,900
 DUMP,39,900,900
 DUMP,40,900,900
@@ -5079,9 +5080,9 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=22499,pitch_cdeg=0,roll_cdeg=-568,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=22511,pitch_cdeg=0,roll_cdeg=-568,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=22522,pitch_cdeg=0,roll_cdeg=-568,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=22497,pitch_cdeg=0,roll_cdeg=-641,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=22508,pitch_cdeg=0,roll_cdeg=-641,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=22519,pitch_cdeg=0,roll_cdeg=-641,pan_cdeg=8454,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVEDUMP,0,900,900
 DUMP,1,900,900
@@ -5586,9 +5587,9 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=23707,pitch_cdeg=0,roll_cdeg=747,pan_cdeg=9656,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=23718,pitch_cdeg=0,roll_cdeg=747,pan_cdeg=9656,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=23729,pitch_cdeg=0,roll_cdeg=747,pan_cdeg=9656,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=23704,pitch_cdeg=0,roll_cdeg=702,pan_cdeg=9609,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=23715,pitch_cdeg=0,roll_cdeg=702,pan_cdeg=9609,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=23726,pitch_cdeg=0,roll_cdeg=702,pan_cdeg=9609,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVEDUMP,0,900,900
 DUMP,1,900,900
@@ -6093,9 +6094,9 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=24916,pitch_cdeg=0,roll_cdeg=-635,pan_cdeg=8460,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=24927,pitch_cdeg=0,roll_cdeg=-635,pan_cdeg=8460,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=24938,pitch_cdeg=0,roll_cdeg=-635,pan_cdeg=8460,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=24915,pitch_cdeg=0,roll_cdeg=-593,pan_cdeg=8429,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=24927,pitch_cdeg=0,roll_cdeg=-593,pan_cdeg=8429,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=24938,pitch_cdeg=0,roll_cdeg=-593,pan_cdeg=8429,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVEDUMP,0,900,900
 DUMP,1,900,900
@@ -6600,9 +6601,9 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=26123,pitch_cdeg=0,roll_cdeg=707,pan_cdeg=9614,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=26134,pitch_cdeg=0,roll_cdeg=707,pan_cdeg=9614,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=26145,pitch_cdeg=0,roll_cdeg=707,pan_cdeg=9614,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=26123,pitch_cdeg=0,roll_cdeg=729,pan_cdeg=9638,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=26134,pitch_cdeg=0,roll_cdeg=729,pan_cdeg=9638,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=26145,pitch_cdeg=0,roll_cdeg=729,pan_cdeg=9638,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVEDUMP,0,900,900
 DUMP,1,900,900
@@ -7107,28 +7108,28 @@ DUMP,499,900,900
 DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
-STATUS,mode=LIVE,t_ms=27334,pitch_cdeg=0,roll_cdeg=-588,pan_cdeg=8434,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=27346,pitch_cdeg=0,roll_cdeg=-588,pan_cdeg=8434,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=LIVE,t_ms=27357,pitch_cdeg=0,roll_cdeg=-588,pan_cdeg=8434,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=27334,pitch_cdeg=0,roll_cdeg=-573,pan_cdeg=8449,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=27346,pitch_cdeg=0,roll_cdeg=-573,pan_cdeg=8449,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=LIVE,t_ms=27357,pitch_cdeg=0,roll_cdeg=-573,pan_cdeg=8449,tilt_cdeg=9000,imu=OK,rec=502
 MODE,HOLD
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=74 min_us=26 avg_us=206918 max_us=1092334
-STAT name=btn n=14 min_us=1189 avg_us=1202 max_us=1211
-STAT name=imu n=330 min_us=2418 avg_us=2694 max_us=2756
-STAT name=servo n=85 min_us=93 avg_us=165 max_us=194
+STAT name=cli n=74 min_us=26 avg_us=206919 max_us=1092337
+STAT name=btn n=14 min_us=1189 avg_us=1201 max_us=1211
+STAT name=imu n=330 min_us=2418 avg_us=2694 max_us=2755
+STAT name=servo n=85 min_us=92 avg_us=164 max_us=194
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
-STAT name=loop n=6108 min_us=98 avg_us=2759 max_us=1096557
-STAT name=i2c_read n=330 min_us=1636 avg_us=1638 max_us=1642
+STAT name=loop n=6107 min_us=98 avg_us=2760 max_us=1096551
+STAT name=i2c_read n=330 min_us=1634 avg_us=1638 max_us=1642
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=14 min_us=613947 avg_us=819049 max_us=1036154
-STAT name=cmd_latency n=42 min_us=531529 avg_us=746912 max_us=974677
-STAT name=e2e_latency n=14 min_us=22968 avg_us=492847 max_us=1119363
-JITTER name=imu period_us=5000 n=329 min_us=-529 max_us=1093310 p99_us=1600 missed=14 viol=15
-JITTER name=servo period_us=20000 n=84 min_us=-83 max_us=1091353 p99_us=1600 missed=14 viol=14
+STAT name=btn_latency n=14 min_us=614064 avg_us=819076 max_us=1039529
+STAT name=cmd_latency n=42 min_us=531610 avg_us=746934 max_us=977652
+STAT name=e2e_latency n=14 min_us=22968 avg_us=492846 max_us=1119350
+JITTER name=imu period_us=5000 n=329 min_us=-408 max_us=1093323 p99_us=1600 missed=14 viol=14
+JITTER name=servo period_us=20000 n=84 min_us=-95 max_us=1091354 p99_us=1600 missed=14 viol=14
 LOAD pct=95 min=95 max=99
 CNT rx_dropped=0 imu_err=0 btn=14
-HIST name=imu bin_us=100 304 9 0 0 1 1 0 0 0 0 0 0 0 0 0 14
+HIST name=imu bin_us=100 303 10 0 1 1 0 0 0 0 0 0 0 0 0 0 14
 STATS,ENDSTACK used=912 reserved=1024

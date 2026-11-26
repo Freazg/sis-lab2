@@ -6,6 +6,7 @@ Wokwi CI на безкоштовному плані обмежений 5 хв н
 тому годинний прогін іде через симулятор у VS Code: wokwi.toml відкриває серійний порт на TCP 4000.
 Кроки: F1 -> Wokwi: Start Simulator, потім  python3 tools/long_run.py [секунд]
 
+ЛР5: python3 tools/long_run.py --fw lr5 — та сама прошивка, що в прогоні трьох підходів; після етапів ще qstat.
 ЛР4 (§7.1, обидві прошивки в один день):  python3 tools/long_run.py --fw lr3|lr4 [--port N] [секунд]
 лог — docs/metrics/runs-<fw>/long.log; для lr4 після кожного етапу ще tasks, stack і heap (стабільність стеків
 і heap ОС). Прошивку ЛР3 запускає другий екземпляр VS Code у worktree build-lr3/ з іншим портом.
@@ -53,16 +54,18 @@ class Link:
 
 
 def os_report(link):
-    if FW == "lr4":
+    if FW in ("lr4", "lr5"):
         link.cmd("tasks", 2)
         link.cmd("stack", 2)
         link.cmd("heap")
+    if FW == "lr5":  # ЛР5 §8.4: черги AO, відкладені події, пули — стабільність за годину
+        link.cmd("qstat", 2)
 
 
 def main():
     global LOG, PORT, FW
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fw", choices=("lr3", "lr4"))
+    ap.add_argument("--fw", choices=("lr3", "lr4", "lr5"))
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("total", nargs="?", type=int, default=3700)
     a = ap.parse_args()

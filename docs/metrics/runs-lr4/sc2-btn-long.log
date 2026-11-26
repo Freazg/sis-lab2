@@ -1,5 +1,5 @@
 
-BOOT,fw=lr4-1.0,git=dd8c0d9f,board=NUCLEO-C031C6
+BOOT,fw=lr4-1.0,git=lab4,board=NUCLEO-C031C6
 ST,dev=BEGIN,fw=lr4-1.0,board=NUCLEO-C031C6
 ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
 ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
@@ -688,9 +688,8 @@ DUMP,47,900,900
 DUMP,48,900,900
 DUMP,49,900,900
 DUMP,50,900,900
-DUMP,51,900,900
+DUMP,51,900,900MODE,HOLD
 DUMP,52,900,900
-MODE,HOLD
 DUMP,53,900,900
 DUMP,54,900,900
 DUMP,55,900,900
@@ -844,8 +843,7 @@ DUMP,END,session=1,samples=202,pages=2,crc=OK
 MODE,LIVEDUMP,0,900,900
 DUMP,1,900,900
 DUMP,2,900,900
-DUMP,3,900,900
-MODE,HOLD
+DUMP,3,900,900MODE,HOLD
 DUMP,4,900,900
 DUMP,5,900,900
 DUMP,6,900,900
@@ -1479,8 +1477,7 @@ DUMP,22,900,900
 DUMP,23,900,900
 DUMP,24,900,900
 DUMP,25,900,900
-DUMP,26,900,900
-MODE,HOLD
+DUMP,26,900,900MODE,HOLD
 DUMP,27,900,900
 DUMP,28,900,900
 DUMP,29,900,900
@@ -5577,8 +5574,8 @@ DUMP,42,900,900
 DUMP,43,900,900
 DUMP,44,900,900
 DUMP,45,900,900
-DUMP,46,900,900
 MODE,HOLD
+DUMP,46,900,900
 DUMP,47,900,900
 DUMP,48,900,900
 DUMP,49,900,900
@@ -6559,8 +6556,8 @@ DUMP,4,900,900
 DUMP,5,900,900
 DUMP,6,900,900
 DUMP,7,900,900
-MODE,HOLD
 DUMP,8,900,900
+MODE,HOLD
 DUMP,9,900,900
 DUMP,10,900,900
 DUMP,11,900,900
@@ -6755,8 +6752,7 @@ DUMP,199,900,900
 DUMP,200,900,900
 DUMP,201,900,900
 DUMP,END,session=1,samples=202,pages=2,crc=OK
-MODE,LIVEDUMP,0,900,900
-MODE,HOLD
+MODE,LIVEDUMP,0,900,900MODE,HOLD
 DUMP,1,900,900
 DUMP,2,900,900
 DUMP,3,900,900
@@ -7217,8 +7213,8 @@ DUMP,50,900,900
 DUMP,51,900,900
 DUMP,52,900,900
 DUMP,53,900,900
-MODE,HOLD
 DUMP,54,900,900
+MODE,HOLD
 DUMP,55,900,900
 DUMP,56,900,900
 DUMP,57,900,900
@@ -7822,8 +7818,8 @@ DUMP,43,900,900
 DUMP,44,900,900
 DUMP,45,900,900
 DUMP,46,900,900
-MODE,HOLD
 DUMP,47,900,900
+MODE,HOLD
 DUMP,48,900,900
 DUMP,49,900,900
 DUMP,50,900,900
@@ -8442,8 +8438,8 @@ DUMP,51,900,900
 DUMP,52,900,900
 DUMP,53,900,900
 DUMP,54,900,900
-MODE,HOLD
 DUMP,55,900,900
+MODE,HOLD
 DUMP,56,900,900
 DUMP,57,900,900
 DUMP,58,900,900
@@ -9442,8 +9438,7 @@ DUMP,31,900,900
 DUMP,32,900,900
 DUMP,33,900,900
 DUMP,34,900,900
-DUMP,35,900,900
-MODE,HOLD
+DUMP,35,900,900MODE,HOLD
 DUMP,36,900,900
 DUMP,37,900,900
 DUMP,38,900,900
@@ -9843,7 +9838,8 @@ DUMP,24,900,900
 DUMP,25,900,900
 DUMP,26,900,900
 DUMP,27,900,900
-DUMP,28,900,900MODE,HOLD
+DUMP,28,900,900
+MODE,HOLD
 DUMP,29,900,900
 DUMP,30,900,900
 DUMP,31,900,900
@@ -10223,43 +10219,43 @@ DUMP,200,900,900
 DUMP,201,900,900
 DUMP,END,session=1,samples=202,pages=2,crc=OK
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=101 min_us=155 avg_us=1868 max_us=4737
-STAT name=btn n=50 min_us=143 avg_us=194 max_us=271
-STAT name=imu n=10776 min_us=2489 avg_us=2576 max_us=7807
-STAT name=servo n=2694 min_us=47 avg_us=77 max_us=338
+STAT name=cli n=101 min_us=155 avg_us=1769 max_us=4618
+STAT name=btn n=50 min_us=138 avg_us=187 max_us=247
+STAT name=imu n=10818 min_us=2493 avg_us=2584 max_us=7764
+STAT name=servo n=2705 min_us=47 avg_us=85 max_us=3087
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
 STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
-STAT name=i2c_read n=10788 min_us=1628 avg_us=1669 max_us=7646
+STAT name=i2c_read n=10831 min_us=1628 avg_us=1679 max_us=7604
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=50 min_us=164 avg_us=200 max_us=291
+STAT name=btn_latency n=50 min_us=162 avg_us=221 max_us=1056
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=10806 min_us=-2298 max_us=2999 p99_us=1600 missed=0 viol=169
-JITTER name=servo period_us=20000 n=2702 min_us=-10178 max_us=10175 p99_us=400 missed=0 viol=19
+JITTER name=imu period_us=5000 n=10849 min_us=-2297 max_us=2952 p99_us=1600 missed=0 viol=228
+JITTER name=servo period_us=20000 n=2712 min_us=-10565 max_us=10559 p99_us=400 missed=0 viol=20
 LOAD pct=98 min=89 max=100
-CNT rx_dropped=0 imu_err=76 btn=50
-HIST name=imu bin_us=100 10404 181 31 26 9 10 1 0 0 0 6 0 0 0 0 152
+CNT rx_dropped=0 imu_err=94 btn=50
+HIST name=imu bin_us=100 10419 169 19 15 13 16 12 0 0 0 12 0 0 0 0 188
 STATS,ENDSTACK used=864 reserved=1024
-TASKS,BEGIN,t_us=58834483
-cli    	370695		<1%
-IDLE   	3139752		5%
-servo  	787603		1%
-imu    	32037298		54%
+TASKS,BEGIN,t_us=59049621
+cli    	372787		<1%
+IDLE   	3136208		5%
+imu    	32245929		54%
+servo  	791229		1%
 log    	3050		<1%
-traj   	168890		<1%
-btn    	319477		<1%
-long   	21992532		37%
-OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=27438
-TASKS,ENDSTACK task=cli free_min_words=143 size_words=320
+traj   	169483		<1%
+btn    	318855		<1%
+long   	21996866		37%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=27520
+TASKS,ENDSTACK task=cli free_min_words=147 size_words=320
 STACK task=IDLE free_min_words=43 size_words=64
 STACK task=imu free_min_words=42 size_words=160
 STACK task=servo free_min_words=104 size_words=160
 STACK task=log free_min_words=24 size_words=96
-STACK task=traj free_min_words=69 size_words=192
-STACK task=btn free_min_words=56 size_words=112
+STACK task=traj free_min_words=68 size_words=192
+STACK task=btn free_min_words=60 size_words=112
 STACK task=long free_min_words=56 size_words=176
 STACK task=MSP used=864 reserved=1024
 HEAP free=792 min_ever_free=496 total=7680

@@ -1,0 +1,10 @@
+name: 'os-qflood-nomarg'
+version: 1
+author: 'tools/run_scenarios.py'
+steps:
+  - wait-serial: 'READY'
+  - delay: 100ms
+  - write-serial: "fault qflood\n"
+  - wait-serial: 'FATAL'
+  - wait-serial: 'READY'
+  - delay: 100ms

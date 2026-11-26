@@ -28,6 +28,12 @@ jobs:
       - name: Host tests + coverage (gcovr, fail-under-line)
         run: make coverage
 
+      - name: QP/C principles (LR5 §4.4) and layer dependencies
+        run: |
+          python3 tools/check_deps.py
+          ! grep -rnE 'xSemaphore|xQueue|vTaskDelay|TaskNotify|EventGroup|xTimer' firmware/App --include='*.c' --exclude=bsp.c --exclude=main.c
+          ! grep -rn 'HAL_Delay' firmware/App
+
       - name: Reproducible build check (SHA-256 of two clean builds)
         run: |
           sha256sum firmware/build/firmware.bin > first.sha

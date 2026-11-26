@@ -1,5 +1,5 @@
 
-BOOT,fw=lr4-1.0,git=dd8c0d9f,board=NUCLEO-C031C6
+BOOT,fw=lr4-1.0,git=lab4,board=NUCLEO-C031C6
 ST,dev=BEGIN,fw=lr4-1.0,board=NUCLEO-C031C6
 ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
 ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
@@ -16,103 +16,101 @@ MODE,LIVE
 READYBOOT,first_imu_us=268943
 MODE,HOLD
 MODE,REC
-REC,DONE,session=1,samples=11,pages=1,dur_us=209162
+REC,DONE,session=1,samples=11,pages=1,dur_us=209246
 MODE,PLAY
-PLAY,DONE,session=1,samples=9,dur_us=178901
+PLAY,DONE,session=1,samples=9,dur_us=179143
 MODE,LIVE
-MODE,LIVETASKS,BEGIN,t_us=1550747
+MODE,LIVETASKS,BEGIN,t_us=1550777
 cli    	3083		<1%
-IDLE   	471433		30%
-imu    	691168		44%
-servo  	23240		1%
+IDLE   	471361		30%
+imu    	691258		44%
+servo  	23237		1%
 long   	151		<1%
 log    	3050		<1%
-traj   	76302		4%
-btn    	267095		17%
+traj   	76286		4%
+btn    	267096		17%
 OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=677
 TASKS,ENDSTATS,RESETMODE,HOLD
 MODE,REC
-REC,DONE,session=2,samples=1,pages=1,dur_us=13721
+REC,DONE,session=2,samples=1,pages=1,dur_us=13781
 MODE,PLAY
-PLAY,DONE,session=2,samples=1,dur_us=8497
+PLAY,DONE,session=2,samples=1,dur_us=8594
 MODE,LIVE
 MODE,HOLD
 MODE,REC
-REC,DONE,session=3,samples=1,pages=1,dur_us=13763
+REC,DONE,session=3,samples=1,pages=1,dur_us=13701
 MODE,PLAY
-PLAY,DONE,session=3,samples=1,dur_us=8597
+PLAY,DONE,session=3,samples=1,dur_us=8583
 MODE,LIVE
 MODE,HOLD
 MODE,REC
-REC,DONE,session=4,samples=1,pages=1,dur_us=13689
+REC,DONE,session=4,samples=1,pages=1,dur_us=13733
 MODE,PLAY
-PLAY,DONE,session=4,samples=1,dur_us=8487
+PLAY,DONE,session=4,samples=1,dur_us=8482
 MODE,LIVE
 MODE,HOLD
 MODE,REC
-REC,DONE,session=5,samples=1,pages=1,dur_us=13702
+REC,DONE,session=5,samples=1,pages=1,dur_us=13749
 MODE,PLAY
-PLAY,DONE,session=5,samples=1,dur_us=5431
+PLAY,DONE,session=5,samples=1,dur_us=8475
 MODE,LIVE
 MODE,HOLD
 MODE,REC
-REC,DONE,session=6,samples=1,pages=1,dur_us=13703
+REC,DONE,session=6,samples=1,pages=1,dur_us=13710
 MODE,PLAY
-PLAY,DONE,session=6,samples=0,dur_us=0
-ERR,no_trajectory
+PLAY,DONE,session=6,samples=1,dur_us=8337
 MODE,LIVE
-MODE,HOLD
 STATS,BEGIN
 STAT name=cli n=1 min_us=1650 avg_us=1650 max_us=1650
-STAT name=btn n=20 min_us=144 avg_us=268 max_us=384
-STAT name=imu n=429 min_us=2493 avg_us=2547 max_us=6974
-STAT name=servo n=108 min_us=48 avg_us=102 max_us=215
+STAT name=btn n=20 min_us=138 avg_us=260 max_us=397
+STAT name=imu n=429 min_us=2493 avg_us=2536 max_us=2570
+STAT name=servo n=108 min_us=48 avg_us=131 max_us=215
 STAT name=rec n=5 min_us=46 avg_us=47 max_us=48
-STAT name=play n=6 min_us=148 avg_us=1787 max_us=9963
+STAT name=play n=5 min_us=152 avg_us=153 max_us=154
 STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
-STAT name=i2c_read n=442 min_us=1629 avg_us=1649 max_us=6814
-STAT name=flash_prog n=5 min_us=10478 avg_us=11068 max_us=13373
-STAT name=flash_erase n=5 min_us=45230 avg_us=45252 max_us=45282
-STAT name=flash_read n=17 min_us=9746 avg_us=10008 max_us=10315
-STAT name=btn_latency n=20 min_us=177 avg_us=202 max_us=247
+STAT name=i2c_read n=442 min_us=1629 avg_us=1637 max_us=1682
+STAT name=flash_prog n=5 min_us=10484 avg_us=11053 max_us=13283
+STAT name=flash_erase n=5 min_us=45237 avg_us=45262 max_us=45291
+STAT name=flash_read n=15 min_us=9777 avg_us=9995 max_us=10218
+STAT name=btn_latency n=20 min_us=185 avg_us=211 max_us=259
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=462 min_us=-1993 max_us=2117 p99_us=300 missed=0 viol=2
-JITTER name=servo period_us=20000 n=116 min_us=-226 max_us=361 p99_us=300 missed=0 viol=0
+JITTER name=imu period_us=5000 n=462 min_us=-361 max_us=360 p99_us=400 missed=0 viol=0
+JITTER name=servo period_us=20000 n=116 min_us=-226 max_us=335 p99_us=400 missed=0 viol=0
 LOAD pct=77 min=76 max=77
-CNT rx_dropped=0 imu_err=1 btn=24
-HIST name=imu bin_us=100 272 128 71 2 0 0 0 0 0 0 0 0 0 0 0 2
+CNT rx_dropped=0 imu_err=0 btn=24
+HIST name=imu bin_us=100 271 140 58 6 0 0 0 0 0 0 0 0 0 0 0 0
 STATS,ENDSTACK used=864 reserved=1024
-TASKS,BEGIN,t_us=4080533
-cli    	168618		4%
-IDLE   	1000000		24%
-imu    	2060433		50%
-servo  	67123		1%
+TASKS,BEGIN,t_us=4080859
+cli    	166375		4%
+IDLE   	1018704		25%
+imu    	2056365		50%
+servo  	67978		1%
 long   	151		<1%
 log    	3050		<1%
-traj   	477971		11%
-btn    	288383		7%
-OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=1947
+traj   	464946		11%
+btn    	288385		7%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=1946
 TASKS,ENDSTACK task=cli free_min_words=147 size_words=320
 STACK task=IDLE free_min_words=43 size_words=64
 STACK task=imu free_min_words=42 size_words=160
-STACK task=servo free_min_words=89 size_words=160
+STACK task=servo free_min_words=108 size_words=160
 STACK task=long free_min_words=135 size_words=176
 STACK task=log free_min_words=24 size_words=96
-STACK task=traj free_min_words=74 size_words=192
+STACK task=traj free_min_words=72 size_words=192
 STACK task=btn free_min_words=58 size_words=112
 STACK task=MSP used=864 reserved=1024
 HEAP free=792 min_ever_free=496 total=7680
-EVT t_us=2511981 name=mode
-EVT t_us=2531990 name=btn_press
-EVT t_us=2546431 name=prog_start
-EVT t_us=2556996 name=prog_done
-EVT t_us=2616908 name=mode
-EVT t_us=2621993 name=btn_press
-EVT t_us=2635564 name=mode
-EVT t_us=2711979 name=btn_press
-EVT t_us=2715172 name=mode
-EVT t_us=2802108 name=btn_press
-EVT t_us=2826468 name=erase_start
-EVT t_us=2871770 name=erase_done
-EVT t_us=2871962 name
+EVT t_us=2511744 name=erase_done
+EVT t_us=2511937 name=mode
+EVT t_us=2531924 name=btn_press
+EVT t_us=2546381 name=prog_start
+EVT t_us=2556949 name=prog_done
+EVT t_us=2616860 name=mode
+EVT t_us=2622087 name=btn_press
+EVT t_us=2635474 name=mode
+EVT t_us=2711984 name=btn_press
+EVT t_us=2715176 name=mode
+EVT t_us=2801924 name=btn_press
+EVT t_us=2826409 name=erase_start
+EVT t_us=287172

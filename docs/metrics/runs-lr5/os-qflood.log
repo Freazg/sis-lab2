@@ -1,0 +1,39 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1-faults,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239502
+QFLOOD,armed,to=Servo,n=50,from=tick_isr
+QFLOOD,api=post_x_from_isr,margin=1,depth=12,sent=11,lost=39,servo_qmax=11
+QUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=1/6
+QUEUE Servo max_used=11/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=1/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=17/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=1
+TASKS,BEGIN,t_us=507905
+Ctrl   	13788		2%
+Sensor 	173430		34%
+Servo  	31304		6%
+Console	37399		7%
+Traj   	31469		6%
+IDLE   	235383		46%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=382
+TASKS,END

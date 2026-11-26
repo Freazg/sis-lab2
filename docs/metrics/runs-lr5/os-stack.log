@@ -1,0 +1,5 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1-stack-small,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+FATAL stack overflow in Sensor

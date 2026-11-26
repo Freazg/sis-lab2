@@ -24,8 +24,8 @@ typedef struct {
   uint8_t mode;           /* останній MODE від Controller: куди повернутись після cap pwm */
   uint8_t motion_pending; /* рух виявлено, ШІМ ще не оновлено (e2e, FR-03) */
   uint8_t running;
-  uint8_t have_next;      /* playing: наступний семпл від Traj уже є */
-  int16_t next_pan, next_tilt;
+  uint8_t n_next;         /* playing: скільки семплів від Traj уже чекає (до PLAY_AHEAD) */
+  int16_t next[2][2];     /* playing: черга семплів наперед — pan, tilt */
   uint8_t cap_i;
 } Servo;
 
@@ -120,6 +120,11 @@ static void play_next(Servo *const me, uint32_t t_us)
   QACTIVE_POST(AO_Traj, &n->super, &me->super);
 }
 
+/* Семплів наперед у PLAY: читання сторінки флеш у Traj (пріоритет 2) — ≈ 15 мс процесорного часу в моделі, а з
+ * витісненнями старшими AO довше за період 20 мс. З одним семплом наперед Servo пропускав період на кожній межі
+ * сторінки (+490 мс на 60 с, журнал проблем ЛР5) */
+#define PLAY_AHEAD 2u
+
 static QState Servo_servo(Servo *const me, QEvt const *const e)
 {
   const app_hw_t *hw = me->hw;
@@ -143,9 +148,11 @@ static QState Servo_servo(Servo *const me, QEvt const *const e)
       }
       return Q_HANDLED();
     }
-    case TICK_SIG: /* holding, capping: лише джитер і STAT servo */
-      meas_add(APP_ST_SERVO, hw->cycles() - tick_begin(me));
+    case TICK_SIG: { /* holding, capping: лише джитер і STAT servo */
+      uint32_t now = tick_begin(me); /* окремо: порядок обчислення операндів «-» у C не визначений */
+      meas_add(APP_ST_SERVO, hw->cycles() - now);
       return Q_HANDLED();
+    }
     case PLAY_SAMPLE_SIG: /* запізнілий семпл після виходу з PLAY */
       return Q_HANDLED();
     case CMD_SIG: {
@@ -235,21 +242,27 @@ static QState Servo_playing(Servo *const me, QEvt const *const e)
   const app_hw_t *hw = me->hw;
   switch (e->sig) {
     case Q_ENTRY_SIG:
-      me->have_next = 0;
-      play_next(me, 0u); /* перший семпл — до першого TICK */
+      me->n_next = 0;
+      for (unsigned i = 0; i < PLAY_AHEAD; i++) {
+        play_next(me, 0u); /* перші семпли — до першого TICK */
+      }
       return Q_HANDLED();
     case PLAY_SAMPLE_SIG:
-      me->next_pan = Q_EVT_CAST(SampleEvt)->pan;
-      me->next_tilt = Q_EVT_CAST(SampleEvt)->tilt;
-      me->have_next = 1;
+      if (me->n_next < PLAY_AHEAD) {
+        me->next[me->n_next][0] = Q_EVT_CAST(SampleEvt)->pan;
+        me->next[me->n_next][1] = Q_EVT_CAST(SampleEvt)->tilt;
+        me->n_next++;
+      }
       return Q_HANDLED();
     case TICK_SIG: {
       uint32_t now = tick_begin(me);
       meas_add(APP_ST_SERVO, hw->cycles() - now);
-      if (me->have_next) {
+      if (me->n_next != 0u) {
         uint32_t t0 = hw->cycles();
-        set_both(me, (int32_t)me->next_pan * 10, (int32_t)me->next_tilt * 10);
-        me->have_next = 0;
+        set_both(me, (int32_t)me->next[0][0] * 10, (int32_t)me->next[0][1] * 10);
+        me->next[0][0] = me->next[1][0];
+        me->next[0][1] = me->next[1][1];
+        me->n_next--;
         play_next(me, hw->micros());
         meas_add(APP_ST_PLAY, hw->cycles() - t0);
       }

@@ -16,105 +16,103 @@ MODE,LIVE
 READYBOOT,first_imu_us=271087
 MODE,HOLD
 MODE,REC
-REC,DONE,session=1,samples=12,pages=1,dur_us=220169
+REC,DONE,session=1,samples=12,pages=1,dur_us=220224
 MODE,PLAY
-PLAY,DONE,session=1,samples=12,dur_us=220211
+PLAY,DONE,session=1,samples=12,dur_us=220231
 MODE,HOLD
 MODE,REC
-REC,DONE,session=2,samples=11,pages=1,dur_us=200249
+REC,DONE,session=2,samples=11,pages=1,dur_us=200143
 MODE,LIVESTATS,RESETMODE,HOLD
 MODE,REC
-REC,DONE,session=3,samples=2,pages=1,dur_us=20203
+REC,DONE,session=3,samples=2,pages=1,dur_us=20206
 MODE,PLAY
-PLAY,DONE,session=3,samples=2,dur_us=20264
+PLAY,DONE,session=3,samples=2,dur_us=20190
+MODE,HOLDMODE,REC
+REC,DONE,session=4,samples=2,pages=1,dur_us=20216
+MODE,PLAY
+PLAY,DONE,session=4,samples=2,dur_us=20229
+MODE,HOLDMODE,REC
+REC,DONE,session=5,samples=2,pages=1,dur_us=20195
+MODE,PLAY
+PLAY,DONE,session=5,samples=2,dur_us=20223
 MODE,HOLD
 MODE,REC
-REC,DONE,session=4,samples=2,pages=1,dur_us=20185
+REC,DONE,session=6,samples=2,pages=1,dur_us=20209
 MODE,PLAY
-PLAY,DONE,session=4,samples=2,dur_us=20262
+PLAY,DONE,session=6,samples=2,dur_us=20209MODE,HOLD
+MODE,REC
+REC,DONE,session=7,samples=2,pages=1,dur_us=20217
+MODE,PLAY
+PLAY,DONE,session=7,samples=2,dur_us=20280
 MODE,HOLD
 MODE,REC
-REC,DONE,session=5,samples=2,pages=1,dur_us=20201
+REC,DONE,session=8,samples=2,pages=1,dur_us=20207
 MODE,PLAY
-PLAY,DONE,session=5,samples=2,dur_us=20272
+PLAY,DONE,session=8,samples=2,dur_us=20159
 MODE,HOLD
 MODE,REC
-REC,DONE,session=6,samples=2,pages=1,dur_us=20205
+REC,DONE,session=9,samples=2,pages=1,dur_us=20205
 MODE,PLAY
-PLAY,DONE,session=6,samples=2,dur_us=20221
+PLAY,DONE,session=9,samples=2,dur_us=20280
 MODE,HOLD
 MODE,REC
-REC,DONE,session=7,samples=2,pages=1,dur_us=20186
+REC,DONE,session=10,samples=2,pages=1,dur_us=20221
 MODE,PLAY
-PLAY,DONE,session=7,samples=2,dur_us=20239MODE,HOLD
-MODE,REC
-REC,DONE,session=8,samples=2,pages=1,dur_us=20216
-MODE,PLAY
-PLAY,DONE,session=8,samples=2,dur_us=20195
+PLAY,DONE,session=10,samples=2,dur_us=20275
 MODE,HOLD
 MODE,REC
-REC,DONE,session=9,samples=2,pages=1,dur_us=20216
+REC,DONE,session=11,samples=2,pages=1,dur_us=20199
 MODE,PLAY
-PLAY,DONE,session=9,samples=2,dur_us=20209
-MODE,HOLD
-MODE,REC
-REC,DONE,session=10,samples=2,pages=1,dur_us=20218
-MODE,PLAY
-PLAY,DONE,session=10,samples=2,dur_us=20171
-MODE,HOLD
-MODE,REC
-REC,DONE,session=11,samples=2,pages=1,dur_us=20212
-MODE,PLAY
-PLAY,DONE,session=11,samples=2,dur_us=20230
+PLAY,DONE,session=11,samples=2,dur_us=20173
 MODE,HOLD
 MODE,REC
 STATS,BEGIN
 STAT name=cli n=1 min_us=1853 avg_us=1853 max_us=1853
-STAT name=btn n=20 min_us=1186 avg_us=46110 max_us=58463
-STAT name=imu n=223 min_us=2418 avg_us=2441 max_us=2609
-STAT name=servo n=62 min_us=57 avg_us=132 max_us=203
-STAT name=rec n=35 min_us=88 avg_us=95 max_us=101
-STAT name=play n=27 min_us=157 avg_us=4201 max_us=12366
-STAT name=loop n=4186 min_us=101 avg_us=490 max_us=61324
-STAT name=i2c_read n=223 min_us=1635 avg_us=1639 max_us=1673
-STAT name=flash_prog n=9 min_us=3062 avg_us=3065 max_us=3067
-STAT name=flash_erase n=10 min_us=45554 avg_us=45630 max_us=45726
-STAT name=flash_read n=37 min_us=6430 avg_us=6462 max_us=6608
-STAT name=btn_latency n=20 min_us=14 avg_us=1181 max_us=2620
+STAT name=btn n=20 min_us=1237 avg_us=46134 max_us=58611
+STAT name=imu n=223 min_us=2420 avg_us=2439 max_us=2556
+STAT name=servo n=60 min_us=57 avg_us=134 max_us=201
+STAT name=rec n=35 min_us=85 avg_us=95 max_us=100
+STAT name=play n=27 min_us=156 avg_us=4203 max_us=12386
+STAT name=loop n=4192 min_us=100 avg_us=490 max_us=61473
+STAT name=i2c_read n=223 min_us=1630 avg_us=1639 max_us=1655
+STAT name=flash_prog n=9 min_us=3062 avg_us=3066 max_us=3069
+STAT name=flash_erase n=10 min_us=45573 avg_us=45660 max_us=45730
+STAT name=flash_read n=37 min_us=6430 avg_us=6474 max_us=6685
+STAT name=btn_latency n=20 min_us=24 avg_us=1108 max_us=2583
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=222 min_us=-515 max_us=69641 p99_us=1600 missed=23 viol=25
-JITTER name=servo period_us=20000 n=61 min_us=-116 max_us=69687 p99_us=1600 missed=19 viol=23
+JITTER name=imu period_us=5000 n=222 min_us=-617 max_us=69897 p99_us=1600 missed=21 viol=23
+JITTER name=servo period_us=20000 n=59 min_us=-81 max_us=69880 p99_us=1600 missed=19 viol=21
 LOAD pct=75 min=75 max=78
 CNT rx_dropped=0 imu_err=0 btn=24
-HIST name=imu bin_us=100 189 8 0 0 0 2 0 0 0 0 0 0 0 0 0 23
+HIST name=imu bin_us=100 189 10 0 0 0 1 1 0 0 0 0 0 0 0 0 21
 STATS,ENDSTACK used=912 reserved=1024
-EVT t_us=2740206 name=mode
-EVT t_us=2741423 name=btn_press
-EVT t_us=2752982 name=erase_start
-EVT t_us=2798691 name=erase_done
-EVT t_us=2798823 name=mode
-EVT t_us=2832669 name=btn_press
-EVT t_us=2837602 name=prog_start
-EVT t_us=2840711 name=prog_done
-EVT t_us=2868913 name=mode
-EVT t_us=2920055 name=mode
-EVT t_us=2921263 name=btn_press
-EVT t_us=2932738 name=erase_start
-EVT t_us=2978354 name=erase_done
-EVT t_us=2978483 name=mode
-EVT t_us=3012109 name=btn_press
-EVT t_us=3017055 name=prog_start
-EVT t_us=3020159 name=prog_done
-EVT t_us=3048460 name=mode
-EVT t_us=3099705 name=mode
-EVT t_us=3100919 name=btn_press
-EVT t_us=3112432 name=erase_start
-EVT t_us=3158085 name=erase_done
-EVT t_us=3158205 name=mode
-EVT t_us=3191936 name=btn_press
-EVT t_us=3196963 name=prog_start
-EVT t_us=3200070 name=prog_done
-EVT t_us=3228389 name=mode
-EVT t_us=3279700 name=mode
-EVT t_us=3280891 
+EVT t_us=2739531 name=mode
+EVT t_us=2740741 name=btn_press
+EVT t_us=2752283 name=erase_start
+EVT t_us=2798036 name=erase_done
+EVT t_us=2798153 name=mode
+EVT t_us=2831757 name=btn_press
+EVT t_us=2836701 name=prog_start
+EVT t_us=2839811 name=prog_done
+EVT t_us=2868009 name=mode
+EVT t_us=2919243 name=mode
+EVT t_us=2920468 name=btn_press
+EVT t_us=2932121 name=erase_start
+EVT t_us=2977884 name=erase_done
+EVT t_us=2978018 name=mode
+EVT t_us=3011731 name=btn_press
+EVT t_us=3016732 name=prog_start
+EVT t_us=3019838 name=prog_done
+EVT t_us=3048158 name=mode
+EVT t_us=3099499 name=mode
+EVT t_us=3100730 name=btn_press
+EVT t_us=3112365 name=erase_start
+EVT t_us=3158099 name=erase_done
+EVT t_us=3158217 name=mode
+EVT t_us=3191950 name=btn_press
+EVT t_us=3196924 name=prog_start
+EVT t_us=3200036 name=prog_done
+EVT t_us=3228363 name=mode
+EVT t_us=3279705 name=mode
+EVT t_us=3280900 

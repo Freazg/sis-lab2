@@ -45,7 +45,7 @@ QP/C v8.1.6 (сабмодуль `firmware/Middlewares/qpc`, порт `ports/free
 | черга `q_traj` (`MSG_MODE`) | `REC_START`, `PLAY_START`, `TRAJ_STOP` від Controller; відповідь `TRAJ_READY`, `TRAJ_END` | Controller ↔ Traj |
 | черга `q_traj` (`MSG_SAMPLE`) | `REC_SAMPLE` від Servo (`QACTIVE_POST_X`, запас 2: нема місця — семпл втрачено з лічильником) | Servo → Traj |
 | черга `q_log` | `TEXT` від будь-якого AO до Console | `ao_printf` |
-| сповіщення `cli` → `long` (op) | `CMD` dump|erase через Controller (лише в LIVE/HOLD) до Traj | Controller `idle` |
+| сповіщення `cli` → `long` (op) | `CMD` dump, erase через Controller (лише в LIVE/HOLD) до Traj | Controller `idle` |
 | змінна режиму і прапорці | стани Controller (`live`, `hold`, `starting`, `rec`, `play`) і Servo (`following`, `recording`, `holding`, `playing`) | діаграми |
 | очікування з таймаутом | стан і часова подія: `restoring` (Sensor), `busy` (Sensor), `op` з `OP_TIMEOUT` (Traj) | діаграми |
 | heap FreeRTOS (7680 Б) | немає: усі черги, стеки, пули статичні (`configSUPPORT_DYNAMIC_ALLOCATION 0`) | `main.c` |
@@ -164,8 +164,8 @@ QP/C v8.1.6 (сабмодуль `firmware/Middlewares/qpc`, порт `ports/free
 
 | N | Збірка | Що змінено | Сценарій |
 |---:|---|---|---|
-| 1 | `faults` | `fault invmutex|invsem` — інверсія з AO-власником (вище за клієнта / на своєму пріоритеті), `fault starve`, `fault qflood` (`POST_X` з запасом) | §9.2, §9.3.4 |
-| 2 | `mutex` | Sensor і Traj ділять «шину» під м'ютексом FreeRTOS, Traj тримає його до кінця запису у флеш; `fault invmutex|invsem` — м'ютекс і семафор, як у ЛР4 | §9.3.1 |
+| 1 | `faults` | `fault invmutex\|invsem` — інверсія з AO-власником (вище за клієнта / на своєму пріоритеті), `fault starve`, `fault qflood` (`POST_X` з запасом) | §9.2, §9.3.4 |
+| 2 | `mutex` | Sensor і Traj ділять «шину» під м'ютексом FreeRTOS, Traj тримає його до кінця запису у флеш; `fault invmutex\|invsem` — м'ютекс і семафор, як у ЛР4 | §9.3.1 |
 | 3 | `block-flash` | Traj чекає BUSY у обробнику: `while (busy) vTaskDelay(1)` | §9.3.2 |
 | 4 | `block-sensor` | власник I²C чекає в обробнику 5 мс | §9.3.2 |
 | 5 | `op-timeout` | таймаут довгої операції 200 мс | §9.3.6, база §9.3.3 |

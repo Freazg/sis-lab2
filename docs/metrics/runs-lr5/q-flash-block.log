@@ -1,0 +1,79 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1-block-flash,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239513
+MODE,LIVETASKS,BEGIN,t_us=401876
+Ctrl   	14714		3%
+Sensor 	111201		27%
+Servo  	21799		5%
+Console	24822		6%
+Traj   	21630		5%
+IDLE   	222671		55%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=293
+TASKS,ENDSTATS,RESETERASE,DONE,sectors=16
+STATUS,mode=LIVE,t_ms=1276,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1286,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1301,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1316,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1331,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1346,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+ERASE,DONE,sectors=16
+STATUS,mode=LIVE,t_ms=2250,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2261,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2276,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2291,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2306,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2321,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+MODE,RECMODE,HOLDREC,DONE,session=1,samples=252,pages=3,dur_us=5035157
+STATS,BEGIN
+STAT name=cli n=18 min_us=387 avg_us=5451 max_us=8855
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=1468 min_us=2440 avg_us=2520 max_us=2605
+STAT name=servo n=367 min_us=140 avg_us=3169713 max_us=89478476
+STAT name=rec n=252 min_us=48 avg_us=350 max_us=35619
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=1477 min_us=1628 avg_us=1655 max_us=1721
+STAT name=flash_prog n=3 min_us=19417 avg_us=19495 max_us=19648
+STAT name=flash_erase n=33 min_us=45344 avg_us=47627 max_us=49539
+STAT name=flash_read n=1 min_us=14585 avg_us=14585 max_us=14585
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=12 min_us=282657 avg_us=495473 max_us=708514
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=5000 n=1489 min_us=-356 max_us=397 p99_us=200 missed=0 viol=0
+JITTER name=servo period_us=20000 n=372 min_us=-80 max_us=90 p99_us=100 missed=0 viol=0
+LOAD pct=71 min=71 max=79
+CNT rx_dropped=0 imu_err=0 btn=0
+STATS,ENDSTACK used=416 reserved=1024
+TASKS,BEGIN,t_us=8001726
+Ctrl   	24663		<1%
+Sensor 	4607525		57%
+Servo  	709331		8%
+Console	111572		1%
+Traj   	331390		4%
+IDLE   	2232090		27%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=6162
+TASKS,ENDQUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=2/6
+QUEUE Servo max_used=2/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=7/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=12/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=0

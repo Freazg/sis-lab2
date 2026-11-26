@@ -1,5 +1,5 @@
 
-BOOT,fw=lr4-1.0,git=dd8c0d9f,board=NUCLEO-C031C6
+BOOT,fw=lr4-1.0,git=lab4,board=NUCLEO-C031C6
 ST,dev=BEGIN,fw=lr4-1.0,board=NUCLEO-C031C6
 ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
 ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
@@ -75,43 +75,43 @@ MODE,LIVEMODE,HOLD
 MODE,LIVEMODE,HOLD
 MODE,LIVEMODE,HOLD
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=51 min_us=1393 avg_us=2570 max_us=4639
-STAT name=btn n=50 min_us=138 avg_us=208 max_us=303
-STAT name=imu n=2103 min_us=2490 avg_us=2636 max_us=8064
-STAT name=servo n=527 min_us=48 avg_us=197 max_us=3144
+STAT name=cli n=51 min_us=1390 avg_us=2514 max_us=4668
+STAT name=btn n=50 min_us=139 avg_us=202 max_us=296
+STAT name=imu n=2103 min_us=2490 avg_us=2643 max_us=8037
+STAT name=servo n=527 min_us=48 avg_us=196 max_us=3145
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
 STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
-STAT name=i2c_read n=2116 min_us=1628 avg_us=1733 max_us=7904
+STAT name=i2c_read n=2116 min_us=1628 avg_us=1741 max_us=7878
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=50 min_us=167 avg_us=236 max_us=1057
+STAT name=btn_latency n=50 min_us=176 avg_us=222 max_us=1061
 STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
 STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
-JITTER name=imu period_us=5000 n=2134 min_us=-2300 max_us=3206 p99_us=1600 missed=0 viol=86
-JITTER name=servo period_us=20000 n=534 min_us=-10062 max_us=10027 p99_us=1600 missed=0 viol=17
-LOAD pct=62 min=59 max=64
-CNT rx_dropped=0 imu_err=40 btn=50
-HIST name=imu bin_us=100 1946 90 19 3 3 0 0 1 4 1 0 0 0 0 0 80
+JITTER name=imu period_us=5000 n=2134 min_us=-2339 max_us=3179 p99_us=1600 missed=0 viol=91
+JITTER name=servo period_us=20000 n=534 min_us=-7116 max_us=7111 p99_us=1600 missed=0 viol=13
+LOAD pct=62 min=59 max=63
+CNT rx_dropped=0 imu_err=43 btn=50
+HIST name=imu bin_us=100 1906 118 25 5 3 0 0 3 2 0 0 0 0 0 0 86
 STATS,ENDSTACK used=864 reserved=1024
-TASKS,BEGIN,t_us=11305529
-cli    	271081		2%
-IDLE   	4293110		38%
-imu    	6146989		54%
-servo  	179688		1%
+TASKS,BEGIN,t_us=11305648
+cli    	270466		2%
+IDLE   	4281162		37%
+imu    	6160223		54%
+servo  	179057		1%
 long   	151		<1%
 log    	3050		<1%
-traj   	78258		<1%
-btn    	317830		2%
-OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=5622
+traj   	78079		<1%
+btn    	318230		2%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=5613
 TASKS,ENDSTACK task=cli free_min_words=156 size_words=320
 STACK task=IDLE free_min_words=43 size_words=64
 STACK task=imu free_min_words=42 size_words=160
 STACK task=servo free_min_words=104 size_words=160
 STACK task=long free_min_words=135 size_words=176
 STACK task=log free_min_words=24 size_words=96
-STACK task=traj free_min_words=76 size_words=192
+STACK task=traj free_min_words=77 size_words=192
 STACK task=btn free_min_words=56 size_words=112
 STACK task=MSP used=864 reserved=1024
 HEAP free=792 min_ever_free=496 total=7680

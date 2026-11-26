@@ -27,6 +27,94 @@ def fmt(v, kind):
     return c.fmt_n(v, " %" if kind == "pct" else "")
 
 
+def uart_lines(sig, name, baud=115200):
+    """Рядки UART з запису аналізатора: [(початок, кінець, текст)], нс."""
+    edges = sig.get(name, [])
+    bit = 1e9 / baud
+    import bisect
+    ts = [t for t, _ in edges]
+
+    def lvl(t):
+        i = bisect.bisect_right(ts, t) - 1
+        return edges[i][1] if i >= 0 else 1
+    out, cur, t0, k = [], "", None, 0
+    while k < len(edges):
+        t, v = edges[k]
+        if v == 0 and lvl(t - 1) == 1:
+            b = sum(lvl(t + bit * (1.5 + j)) << j for j in range(8))
+            t0 = t if t0 is None else t0
+            ch = chr(b)
+            cur += ch
+            end = t + bit * 10
+            if ch == "\n":
+                out.append((t0, end, cur.strip()))
+                cur, t0 = "", None
+            while k < len(edges) and edges[k][0] < end - bit / 2:
+                k += 1
+            continue
+        k += 1
+    return out
+
+
+def dump_duration_us(fw, name="sc1-dump-tx"):
+    """Від кінця команди dump (VCP_RX) до кінця рядка DUMP,END (VCP_TX); найдовший з повторів."""
+    s = vcd(fw, name)
+    if not s:
+        return None
+    rx = [e for _, e, t in uart_lines(s, "VCP_RX") if t == "dump"]
+    tx = [e for _, e, t in uart_lines(s, "VCP_TX") if t.startswith("DUMP,END")]
+    d = []
+    for r in rx:
+        nxt = [t for t in tx if t > r]
+        if nxt:
+            d.append(nxt[0] - r)
+    return max(d) / 1000 if d else None
+
+
+def p_long_span_us(fw, name, gap_ns=200_000_000):
+    """Тривалість довгої операції з аналізатора. ЛР3, ЛР4 тримають P_LONG увесь dump одним імпульсом; ЛР5 піднімає
+    P_LONG на кожне читання сторінки (Traj працює кроками), тож операція — серія імпульсів з проміжками < 200 мс:
+    від першого фронту серії до останнього спаду. Береться найдовша серія."""
+    s = vcd(fw, name)
+    if not s:
+        return None
+    best, start, last = 0, None, None
+    for t, v in s["P_LONG"]:
+        if v == 1:
+            if start is None or t - last > gap_ns:
+                start = t
+        else:
+            last = t
+            if start is not None:
+                best = max(best, t - start)
+    return best / 1000 if best else None
+
+
+def loc_lean():
+    """Рядки App/ ЛР5 без коду збірок сценаріїв (#if APP_SCN ...) і cap (#if APP_CAP ...)."""
+    total = 0
+    for f in (ROOT / "firmware" / "App").rglob("*.[ch]"):
+        if f.name == "scenario.h":
+            continue
+        depth, skip = 0, []
+        for line in f.read_text().splitlines():
+            st = line.strip()
+            if st.startswith("#if"):
+                skip.append(bool(re.match(r"#if.*\bAPP_(SCN|CAP)\b", st)) and "!APP_CAP" not in st and "!= SCN" not in st)
+                continue
+            if st.startswith("#endif"):
+                skip and skip.pop()
+                continue
+            if st.startswith(("#else", "#elif")):
+                if skip:
+                    skip[-1] = False if skip[-1] else skip[-1]
+                continue
+            if any(skip) or not st or re.match(r"\s*(/\*|\*|//)", line):
+                continue
+            total += 1
+    return total
+
+
 def winner(vals, lower=True, need=None, tie=0.05):
     """Кращий з урахуванням вимоги: якщо кілька підходів у межах вимоги з малою різницею — «≈»."""
     ok = [(v, n) for v, n in zip(vals, NAMES) if v is not None]
@@ -79,8 +167,8 @@ def main():
         need=0)
     add("Команда → відповідь під час dump, max", "6.2.3 потік", each(c.stat, "sc3-flood", "cmd_latency"), "us",
         "≤ 100 мс", "лічильник МК", need=100000)
-    add("Час довгої операції (dump 500 семплів)", "6.2.1", [c.p_long_max_ms(f, "sc1-dump") for f in ("lr3", "lr4", "lr5")],
-        "us", "—", "аналізатор: ширина P_LONG")
+    add("Час довгої операції (dump 500 семплів)", "6.2.1", [dump_duration_us(f) for f in ("lr3", "lr4", "lr5")],
+        "us", "—", "аналізатор: кінець команди dump (VCP_RX) → кінець рядка DUMP,END (VCP_TX), max з 4")
     add("Джитер IMU під час стирання 16 секторів", "6.2.1", each(c.jit, "sc1-erase", "max"), "us", "≤ 0,5 мс",
         "лічильник МК", need=500)
     f8 = [(x.get("fr08") or {}).get("diff_ms") for x in r]
@@ -112,7 +200,9 @@ def main():
     loc = [c.loc(["firmware/App"], "refs/tags/lab3"), c.loc(["firmware/App", "firmware/Rtos"], "refs/tags/lab4"),
            c.loc(["firmware/App"])]
     add("Рядків коду прикладного шару", "—", loc, "n", "—", "без порожніх і коментарів; ЛР3: App/; ЛР4: App/ + Rtos/; "
-        "ЛР5: App/ (з кодом сценаріїв §9)")
+        "ЛР5: App/ з кодом сценаріїв §9")
+    add("Рядків коду прикладного шару без сценаріїв і cap", "—", [None, None, loc_lean()], "n", "—",
+        "ЛР5: App/ без блоків `#if APP_SCN`, `#if APP_CAP` і scenario.h")
 
     o = ["# Порівняння трьох підходів: super loop, FreeRTOS, QP/C на FreeRTOS", "",
          "Генерується `tools/compare_lr5.py`. Колонки — прошивки з тегів `lab3`, `lab4` і поточна (ЛР5). Усі три виміряно "

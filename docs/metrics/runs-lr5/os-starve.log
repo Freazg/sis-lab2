@@ -1,0 +1,65 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1-faults,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239502
+MODE,LIVETASKS,BEGIN,t_us=401866
+Ctrl   	14698		3%
+Sensor 	111047		27%
+Servo  	21749		5%
+Console	24977		6%
+Traj   	31469		7%
+IDLE   	212888		52%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=292
+TASKS,ENDSTATS,RESETSTARVE,ao=Ctrl,posts=16573,ms=3000
+STATS,BEGIN
+STAT name=cli n=3 min_us=390 avg_us=1020020 max_us=3054967
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=29 min_us=2442 avg_us=2689 max_us=7277
+STAT name=servo n=16 min_us=140 avg_us=186 max_us=220
+STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=35 min_us=1629 avg_us=1814 max_us=7134
+STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=5000 n=45 min_us=-2436 max_us=3000401 p99_us=1600 missed=1 viol=14
+JITTER name=servo period_us=20000 n=20 min_us=-19702 max_us=3029787 p99_us=1600 missed=1 viol=13
+LOAD pct=100 min=100 max=100
+CNT rx_dropped=0 imu_err=1 btn=0
+STATS,ENDSTACK used=416 reserved=1024
+TASKS,BEGIN,t_us=3761795
+Ctrl   	3015398		80%
+Sensor 	340865		9%
+Servo  	52730		1%
+Console	62631		1%
+Traj   	31469		<1%
+IDLE   	273673		7%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=555
+TASKS,ENDQUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=6/6
+QUEUE Servo max_used=12/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=1/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=17/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=13

@@ -45,6 +45,7 @@ typedef struct {
   uint32_t addr;       /* REC: сторінка, що заповнюється; PLAY, op: наступна */
   uint16_t session, seq;
   uint32_t samples;    /* REC, PLAY — для REC,DONE / PLAY,DONE і STATUS; op — рядки або семпли */
+  uint32_t sent;       /* PLAY: семплів надіслано Servo (вони йдуть наперед) */
   uint32_t t_first, t_last;
   uint32_t pages;      /* op: сторінки або сектори */
   uint32_t lines;      /* op: семпли (scan) або рядки DUMP; STATUS rec лишається від REC/PLAY */
@@ -401,6 +402,7 @@ static QState Traj_idle(Traj *const me, QEvt const *const e)
       return Q_TRAN(&Traj_rec_starting);
     case PLAY_START_SIG: /* як app_play_begin ЛР4 */
       me->samples = 0;
+      me->sent = 0;
       me->end_sent = 0;
       if (!load_page(me, APP_TRAJ_BASE, 0)) {
         ao_print(&me->super, "ERR,no_trajectory\r\n");
@@ -570,7 +572,7 @@ static QState Traj_play(Traj *const me, QEvt const *const e)
       traj_sample_t s;
       while (!traj_dec_next(&me->dec, &s)) {
         if (!load_page(me, me->addr, me->seq)) {
-          if (!me->end_sent) { /* кінець траєкторії: Controller перейде в HOLD */
+          if (!me->end_sent && me->samples == me->sent) { /* Servo застосував останній: Controller -> HOLD */
             me->end_sent = 1;
             QACTIVE_POST(AO_Controller, &trajEndEvt, &me->super);
           }
@@ -580,6 +582,7 @@ static QState Traj_play(Traj *const me, QEvt const *const e)
         me->addr += TRAJ_PAGE_SIZE;
         me->seq++;
       }
+      me->sent++;
       SampleEvt *n = Q_NEW(SampleEvt, PLAY_SAMPLE_SIG);
       n->pan = s.pan;
       n->tilt = s.tilt;

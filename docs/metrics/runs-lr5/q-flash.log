@@ -1,0 +1,88 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239454
+MODE,LIVETASKS,BEGIN,t_us=401813
+Ctrl   	14637		3%
+Sensor 	110549		27%
+Servo  	21844		5%
+Console	24834		6%
+Traj   	31448		7%
+IDLE   	213470		53%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=291
+TASKS,ENDSTATS,RESETSTATUS,mode=LIVE,t_ms=591,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=691,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=791,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=891,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=991,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1091,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+ERASE,DONE,sectors=16
+STATUS,mode=LIVE,t_ms=1582,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1677,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1780,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1880,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=1980,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+STATUS,mode=LIVE,t_ms=2080,pitch_cdeg=0,roll_cdeg=0,pan_cdeg=9000,tilt_cdeg=9000,imu=OK,rec=0
+ERASE,DONE,sectors=16
+MODE,RECMODE,HOLDREC,DONE,session=1,samples=251,pages=3,dur_us=5024472
+STATS,BEGIN
+STAT name=cli n=18 min_us=391 avg_us=6496 max_us=9231
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=1470 min_us=2441 avg_us=2511 max_us=2613
+STAT name=servo n=368 min_us=140 avg_us=3404248 max_us=89478476
+STAT name=rec n=251 min_us=47 avg_us=328 max_us=34797
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=1479 min_us=1629 avg_us=1647 max_us=1720
+STAT name=flash_prog n=3 min_us=15187 avg_us=18123 max_us=19624
+STAT name=flash_erase n=33 min_us=45404 avg_us=47940 max_us=50025
+STAT name=flash_read n=1 min_us=14907 avg_us=14907 max_us=14907
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=12 min_us=28938 avg_us=29667 max_us=33667
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=5000 n=1491 min_us=-877 max_us=854 p99_us=100 missed=0 viol=4
+JITTER name=servo period_us=20000 n=373 min_us=-876 max_us=854 p99_us=400 missed=0 viol=2
+LOAD pct=71 min=71 max=83
+CNT rx_dropped=0 imu_err=0 btn=0
+HIST name=imu bin_us=100 1486 7 0 2 0 2 0 0 2 0 0 0 0 0 0 0
+STATS,ENDSTACK used=408 reserved=1024
+TASKS,BEGIN,t_us=8026697
+Ctrl   	24559		<1%
+Sensor 	4592092		57%
+Servo  	709700		8%
+Console	114524		1%
+Traj   	438687		5%
+IDLE   	2161977		26%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=5989
+TASKS,ENDSTACK task=Ctrl free_min_words=46 size_words=128
+STACK task=Sensor free_min_words=41 size_words=160
+STACK task=Servo free_min_words=19 size_words=128
+STACK task=Console free_min_words=46 size_words=192
+STACK task=Traj free_min_words=49 size_words=160
+STACK task=IDLE free_min_words=53 size_words=112
+STACK task=MSP used=408 reserved=1024
+HEAP free=0 min_ever_free=0 total=0
+QUEUE Ctrl max_used=1/8
+QUEUE Sensor max_used=2/6
+QUEUE Servo max_used=3/12
+QUEUE Console max_used=6/16
+QUEUE Traj max_used=2/12
+DEFER Traj min_free=5/5
+DEFER Sensor min_free=3/3
+DEFER Ctrl min_free=5/5
+DEFER Console min_free=7/13
+POOL 1 min_free=17/20
+POOL 2 min_free=2/7
+LOST lines=0 logs=0 defer=0 rec=0 orient=0

@@ -1,5 +1,5 @@
 
-BOOT,fw=lr4-1.0,git=dd8c0d9f,board=NUCLEO-C031C6
+BOOT,fw=lr4-1.0,git=lab4,board=NUCLEO-C031C6
 ST,dev=BEGIN,fw=lr4-1.0,board=NUCLEO-C031C6
 ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
 ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT

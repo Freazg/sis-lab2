@@ -1,0 +1,59 @@
+
+BOOT,fw=lr5-1.0,git=4212d1d1,board=NUCLEO-C031C6
+ST,dev=BEGIN,fw=lr5-1.0,board=NUCLEO-C031C6
+ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
+ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
+ST,dev=W25Q64,res=PASS,bus=SPI1,jedec=EF4017,test_addr=0x7FF000,len=32,erase_ms=47,mismatch=0,stage=readback,err=OK
+ST,dev=SERVO_PAN,res=PASS,pwm=TIM3_CH1,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=SERVO_TILT,res=PASS,pwm=TIM3_CH2,period_us=20000,pulse_us_0deg=544,pulse_us_180deg=2400,pulse_us_90deg=1472
+ST,dev=LED_LIVE,res=PASS,readback_on=1,readback_off=1
+ST,dev=LED_REC,res=PASS,readback_on=1,readback_off=1
+ST,dev=BTN_B1,res=PASS,pin=PC13,idle=released
+ST,dev=FT232RL,res=PASS,uart=USART1,baud=115200,tx=OK
+ST,dev=SUMMARY,res=PASS,pass=9,fail=0
+TRAJ,session=0,pages=0,samples=0,torn=0
+MODE,LIVE
+READYBOOT,first_imu_us=239454
+MODE,LIVERATE,hz=200,period_us=5000
+STATS,BEGIN
+STAT name=cli n=2 min_us=391 avg_us=3066 max_us=5742
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=606 min_us=2418 avg_us=2517 max_us=2592
+STAT name=servo n=152 min_us=140 avg_us=182 max_us=195
+STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=613 min_us=1627 avg_us=1643 max_us=1719
+STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=5000 n=622 min_us=-1018 max_us=118 p99_us=100 missed=0 viol=1
+JITTER name=servo period_us=20000 n=155 min_us=-52 max_us=97 p99_us=100 missed=0 viol=0
+LOAD pct=68 min=68 max=68
+CNT rx_dropped=0 imu_err=0 btn=0
+HIST name=imu bin_us=100 624 4 0 0 0 0 0 0 0 0 1 0 0 0 0 0
+STATS,ENDRATE,hz=250,period_us=4000
+STATS,BEGIN
+STAT name=cli n=2 min_us=3816 avg_us=5012 max_us=6208
+STAT name=btn n=0 min_us=0 avg_us=0 max_us=0
+STAT name=imu n=759 min_us=2484 avg_us=2518 max_us=2588
+STAT name=servo n=153 min_us=140 avg_us=182 max_us=196
+STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
+STAT name=play n=0 min_us=0 avg_us=0 max_us=0
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=i2c_read n=776 min_us=1629 avg_us=1631 max_us=1719
+STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
+STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=e2e_latency n=0 min_us=0 avg_us=0 max_us=0
+JITTER name=imu period_us=4000 n=799 min_us=-78 max_us=85 p99_us=100 missed=0 viol=0
+JITTER name=servo period_us=20000 n=160 min_us=-158 max_us=157 p99_us=200 missed=0 viol=0
+LOAD pct=84 min=77 max=84
+CNT rx_dropped=0 imu_err=0 btn=0
+HIST name=imu bin_us=100 813 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+STATS,END

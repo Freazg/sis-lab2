@@ -1,5 +1,5 @@
 
-BOOT,fw=lr4-1.0,git=dd8c0d9f,board=NUCLEO-C031C6
+BOOT,fw=lr4-1.0,git=lab4,board=NUCLEO-C031C6
 ST,dev=BEGIN,fw=lr4-1.0,board=NUCLEO-C031C6
 ST,dev=MCU,res=PASS,board=NUCLEO-C031C6,sysclk_hz=48000000
 ST,dev=MPU6050,res=PASS,bus=I2C1,addr=0x68,who=0x68,acc_mg=0/0/1000,norm_mg=1000,dev_mg=0,gyro_mdps=0/0/0,temp_cdeg=2400,chk=AGT
@@ -63,12 +63,12 @@ DUMP,33,900,900
 DUMP,34,900,900
 DUMP,35,900,900
 DUMP,36,900,900
-STATUS,mode=HOLD,t_ms=10906,pitch_cdeg=0,roll_cdeg=-1833,pan_cdeg=7417,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=10936,pitch_cdeg=0,roll_cdeg=-1961,pan_cdeg=7417,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=10970,pitch_cdeg=0,roll_cdeg=-2092,pan_cdeg=7417,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,37,900,900
 DUMP,38,900,900
 DUMP,39,900,900
+STATUS,mode=HOLD,t_ms=10906,pitch_cdeg=0,roll_cdeg=-1855,pan_cdeg=7445,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=10941,pitch_cdeg=0,roll_cdeg=-2000,pan_cdeg=7445,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=10975,pitch_cdeg=0,roll_cdeg=-2126,pan_cdeg=7445,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,40,900,900
 DUMP,41,900,900
 DUMP,42,900,900
@@ -590,8 +590,8 @@ DUMP,54,900,900
 DUMP,55,900,900
 DUMP,56,900,900
 DUMP,57,900,900
-DUMP,58,900,900
 MODE,HOLD
+DUMP,58,900,900
 DUMP,59,900,900
 DUMP,60,900,900
 DUMP,61,900,900
@@ -599,12 +599,12 @@ DUMP,62,900,900
 DUMP,63,900,900
 DUMP,64,900,900
 DUMP,65,900,900
+STATUS,mode=HOLD,t_ms=14191,pitch_cdeg=0,roll_cdeg=1746,pan_cdeg=10414,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=14221,pitch_cdeg=0,roll_cdeg=1884,pan_cdeg=10414,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=14251,pitch_cdeg=0,roll_cdeg=2006,pan_cdeg=10414,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,66,900,900
 DUMP,67,900,900
 DUMP,68,900,900
-STATUS,mode=HOLD,t_ms=14201,pitch_cdeg=0,roll_cdeg=1770,pan_cdeg=10351,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=14236,pitch_cdeg=0,roll_cdeg=1926,pan_cdeg=10351,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=14270,pitch_cdeg=0,roll_cdeg=2062,pan_cdeg=10351,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,69,900,900
 DUMP,70,900,900
 DUMP,71,900,900
@@ -1066,8 +1066,8 @@ DUMP,23,900,900
 DUMP,24,900,900
 DUMP,25,900,900
 DUMP,26,900,900
-DUMP,27,900,900
 MODE,HOLD
+DUMP,27,900,900
 DUMP,28,900,900
 DUMP,29,900,900
 DUMP,30,900,900
@@ -1077,7 +1077,7 @@ DUMP,33,900,900
 DUMP,34,900,900
 DUMP,35,900,900
 DUMP,36,900,900
-STATUS,mode=HOLD,t_ms=17170,pitch_cdeg=0,roll_cdeg=-694,pan_cdeg=8984,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=17166,pitch_cdeg=0,roll_cdeg=-648,pan_cdeg=8984,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=HOLD,t_ms=17200,pitch_cdeg=0,roll_cdeg=-952,pan_cdeg=8984,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=HOLD,t_ms=17230,pitch_cdeg=0,roll_cdeg=-1180,pan_cdeg=8984,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,37,900,900
@@ -2623,7 +2623,7 @@ DUMP,58,900,900
 DUMP,59,900,900
 DUMP,60,900,900
 STATUS,mode=HOLD,t_ms=26770,pitch_cdeg=0,roll_cdeg=1562,pan_cdeg=10144,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=26801,pitch_cdeg=0,roll_cdeg=1721,pan_cdeg=10144,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=26805,pitch_cdeg=0,roll_cdeg=1746,pan_cdeg=10144,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=HOLD,t_ms=26834,pitch_cdeg=0,roll_cdeg=1884,pan_cdeg=10144,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,61,900,900
 DUMP,62,900,900
@@ -3673,7 +3673,7 @@ DUMP,94,900,900
 DUMP,95,900,900
 STATUS,mode=HOLD,t_ms=33290,pitch_cdeg=0,roll_cdeg=2296,pan_cdeg=11098,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=HOLD,t_ms=33324,pitch_cdeg=0,roll_cdeg=2383,pan_cdeg=11098,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=33355,pitch_cdeg=0,roll_cdeg=2448,pan_cdeg=11098,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=33354,pitch_cdeg=0,roll_cdeg=2448,pan_cdeg=11098,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,96,900,900
 DUMP,97,900,900
 DUMP,98,900,900
@@ -5152,7 +5152,7 @@ DUMP,52,900,900
 DUMP,53,900,900
 STATUS,mode=HOLD,t_ms=42530,pitch_cdeg=0,roll_cdeg=-1318,pan_cdeg=8174,tilt_cdeg=9000,imu=OK,rec=502
 STATUS,mode=HOLD,t_ms=42565,pitch_cdeg=0,roll_cdeg=-1534,pan_cdeg=8174,tilt_cdeg=9000,imu=OK,rec=502
-STATUS,mode=HOLD,t_ms=42596,pitch_cdeg=0,roll_cdeg=-1696,pan_cdeg=8174,tilt_cdeg=9000,imu=OK,rec=502
+STATUS,mode=HOLD,t_ms=42595,pitch_cdeg=0,roll_cdeg=-1696,pan_cdeg=8174,tilt_cdeg=9000,imu=OK,rec=502
 DUMP,54,900,900
 DUMP,55,900,900
 DUMP,56,900,900
@@ -6617,43 +6617,43 @@ DUMP,500,900,900
 DUMP,501,900,900
 DUMP,END,session=1,samples=502,pages=5,crc=OK
 MODE,LIVESTATS,BEGIN
-STAT name=cli n=66 min_us=155 avg_us=20194 max_us=55730
-STAT name=btn n=13 min_us=137 avg_us=197 max_us=275
-STAT name=imu n=8199 min_us=2527 avg_us=2829 max_us=8073
-STAT name=servo n=2050 min_us=48 avg_us=64 max_us=218
+STAT name=cli n=66 min_us=155 avg_us=19983 max_us=55731
+STAT name=btn n=13 min_us=143 avg_us=204 max_us=279
+STAT name=imu n=8199 min_us=2527 avg_us=2828 max_us=8158
+STAT name=servo n=2050 min_us=48 avg_us=64 max_us=219
 STAT name=rec n=0 min_us=0 avg_us=0 max_us=0
 STAT name=play n=0 min_us=0 avg_us=0 max_us=0
 STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
-STAT name=i2c_read n=8213 min_us=1628 avg_us=1647 max_us=7912
+STAT name=i2c_read n=8213 min_us=1628 avg_us=1647 max_us=7994
 STAT name=flash_prog n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_erase n=0 min_us=0 avg_us=0 max_us=0
 STAT name=flash_read n=0 min_us=0 avg_us=0 max_us=0
-STAT name=btn_latency n=13 min_us=163 avg_us=203 max_us=273
-STAT name=cmd_latency n=39 min_us=31518 avg_us=73481 max_us=126554
-STAT name=e2e_latency n=13 min_us=8088 avg_us=17356 max_us=33168
-JITTER name=imu period_us=5000 n=8236 min_us=-2036 max_us=3214 p99_us=200 missed=0 viol=62
-JITTER name=servo period_us=20000 n=2060 min_us=-10891 max_us=11133 p99_us=200 missed=0 viol=10
+STAT name=btn_latency n=13 min_us=180 avg_us=209 max_us=290
+STAT name=cmd_latency n=39 min_us=31514 avg_us=73282 max_us=126554
+STAT name=e2e_latency n=13 min_us=8088 avg_us=16600 max_us=33168
+JITTER name=imu period_us=5000 n=8236 min_us=-2041 max_us=3299 p99_us=200 missed=0 viol=62
+JITTER name=servo period_us=20000 n=2060 min_us=-10760 max_us=10758 p99_us=200 missed=0 viol=8
 LOAD pct=100 min=89 max=100
 CNT rx_dropped=0 imu_err=24 btn=13
-HIST name=imu bin_us=100 8111 63 4 4 7 1 6 5 0 0 2 1 0 0 0 48
+HIST name=imu bin_us=100 8123 52 5 2 7 1 6 5 0 0 2 0 1 0 0 48
 STATS,ENDSTACK used=864 reserved=1024
-TASKS,BEGIN,t_us=52000719
-cli    	708380		1%
-IDLE   	4939083		9%
-imu    	30752754		59%
-servo  	715263		1%
+TASKS,BEGIN,t_us=52000709
+cli    	707693		1%
+IDLE   	4939173		9%
+imu    	30752197		59%
+servo  	715426		1%
 log    	3050		<1%
-traj   	238228		<1%
-btn    	278064		<1%
-long   	14350307		27%
-OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=24057
+traj   	237379		<1%
+btn    	277577		<1%
+long   	14352575		27%
+OSCNT log_lost=0 rec_lost=0 mode_lost=0 i2c_busy=0 sw=24052
 TASKS,ENDSTACK task=cli free_min_words=157 size_words=320
 STACK task=IDLE free_min_words=43 size_words=64
 STACK task=imu free_min_words=42 size_words=160
 STACK task=servo free_min_words=106 size_words=160
 STACK task=log free_min_words=24 size_words=96
-STACK task=traj free_min_words=69 size_words=192
-STACK task=btn free_min_words=60 size_words=112
+STACK task=traj free_min_words=72 size_words=192
+STACK task=btn free_min_words=64 size_words=112
 STACK task=long free_min_words=61 size_words=176
 STACK task=MSP used=864 reserved=1024
 HEAP free=792 min_ever_free=496 total=7680
