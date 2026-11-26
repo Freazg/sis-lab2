@@ -2,7 +2,7 @@
 
 Курс «Системне програмування вбудованих систем», КПІ ім. Ігоря Сікорського, ІО-31, Сас Євгеній.
 
-**ЛР5:** той самий продукт на QP/C v8.1.6 поверх FreeRTOS з ЛР4: п'ять активних об'єктів з ієрархічними машинами станів, AO-власники ресурсів замість м'ютексів, лише події між AO, уся пам'ять статична. Три прошивки (теги `lab3`, `lab4` і поточна) виміряно тими самими сценаріями. Проєкт — [docs/qp-design.md](docs/qp-design.md), діаграми — [docs/statecharts/](docs/statecharts/).
+**ЛР5:** той самий продукт на QP/C v8.1.6 поверх FreeRTOS з ЛР4: п'ять активних об'єктів з ієрархічними машинами станів, AO-власники ресурсів замість м'ютексів, лише події між AO, уся пам'ять статична. Три прошивки (теги `lab3`, `lab4` і поточна) виміряно тими самими сценаріями. Звіт — [docs/lab5-report.md](docs/lab5-report.md). Проєкт — [docs/qp-design.md](docs/qp-design.md), діаграми — [docs/statecharts/](docs/statecharts/).
 
 **ЛР4:** той самий продукт на FreeRTOS V11.3.1 (порт ARM_CM0, heap_4): сім задач із пріоритетами, черги, м'ютекси, сповіщення з ISR; обидві прошивки виміряно тими самими сценаріями в один день і порівняно. Звіт — [docs/lab4-report.md](docs/lab4-report.md). Прошивка ЛР3 — тег `lab3`.
 
@@ -13,11 +13,12 @@
 
 | Документ | Що всередині |
 |---|---|
+| [docs/lab5-report.md](docs/lab5-report.md) | звіт ЛР5 ([PDF](docs/lab5-report.pdf), [відеозвіт](https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing)) |
+| [docs/comparison.md](docs/comparison.md) | фінальна таблиця трьох підходів: super loop, FreeRTOS, QP/C; сценарії §9.2–9.3 |
 | [docs/qp-design.md](docs/qp-design.md) | AO, пріоритети, події, AO-власники ресурсів, пам'ять, збірки сценаріїв |
 | [docs/statecharts/](docs/statecharts/) | діаграми станів п'яти AO і взаємодії (PlantUML і SVG) |
 | [docs/lab4-report.md](docs/lab4-report.md) | звіт ЛР4 ([PDF](docs/lab4-report.pdf), [відеозвіт](https://drive.google.com/file/d/1MQMoJRLcpDYDiYF__TS3ai4pAc1USsIo/view?usp=sharing)) |
 | [docs/rtos-design.md](docs/rtos-design.md) | задачі, пріоритети, механізми взаємодії, конфігурація ядра |
-| [docs/comparison.md](docs/comparison.md) | порівняльна таблиця super loop і FreeRTOS, метрики ОС, сценарії §7.2 |
 | [docs/metrics/memory-lr4.md](docs/metrics/memory-lr4.md) | пам'ять ядра, стеків і heap ОС |
 | [docs/lab3-report.md](docs/lab3-report.md) | звіт ЛР3 ([PDF](docs/lab3-report.pdf), [відеозвіт](https://drive.google.com/file/d/1JDDGTTT_tXXBkp9Qv6n2L_oGPKjgLpMF/view?usp=sharing)) |
 | [docs/tasks.md](docs/tasks.md) | задачі, періоди, дедлайни, переривання |
@@ -52,8 +53,10 @@ make scenarios    # сценарії ЛР3 у Wokwi: docs/metrics/runs, docs/cap
 make metrics      # зведення: docs/metrics/results.md
 make mem          # пам'ять: docs/metrics/memory.md
 make build-nucleo # для реальної плати; make flash-hw / make monitor
-python3 tools/run_scenarios.py --fw lr3|lr4 [ім'я ...]   # ЛР4: сценарії обох прошивок, docs/metrics/runs-<fw>/
-python3 tools/analyze_metrics.py --fw lr3|lr4 && python3 tools/compare.py   # docs/comparison.md
+python3 tools/run_scenarios.py --fw lr3|lr4|lr5 [ім'я ...]   # сценарії трьох прошивок, docs/metrics/runs-<fw>/
+python3 tools/analyze_metrics.py --fw lr5 && python3 tools/compare_lr5.py   # ЛР5: docs/comparison.md (три підходи)
+python3 tools/plot_lr5.py         # рисунки ЛР5 з записів аналізатора (docs/lab_5/img/)
+python3 tools/long_run.py --fw lr5 --port 4003   # тривала робота в симуляторі VS Code (worktree build-lr5)
 ```
 
 Для `make sim` / `make scenarios` потрібні [wokwi-cli](https://docs.wokwi.com/wokwi-ci/cli-installation), `sigrok-cli`

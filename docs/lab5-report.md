@@ -586,7 +586,7 @@ DUMP,END,session=2,samples=0,pages=0,crc=OK
 
 ### 3.17 Відеозвіт
 
-⟨посилання⟩
+Відео (4:12): https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing
 
 Сценарій — [lab_5/video-script.md](lab_5/video-script.md):
 
