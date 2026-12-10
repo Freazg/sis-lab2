@@ -37,47 +37,46 @@ def prio_intervals(sig, t0, t1):
 
 
 def ao_timeline():
+    # Шрифт 17 px при ширині 980: у PDF (ширина тексту ≈ 658 px) це ≈ 11,4 px, читається без збільшення.
+    fs, lane, left = 17, 34, 175
     sig = ac.load_vcd(CMP / "lr5-os-trace.vcd")
     press = am.presses(sig["BTN"][1:])[0]
     react = am.edges(sig["P_REACT"], 1)
     r, _ = am.next_after(react, press)
     t0, t1 = press - 6_000_000, press + 14_000_000
-    x = lambda t: LEFT + (t - t0) * (W - LEFT - 20) / (t1 - t0)  # noqa: E731
+    x = lambda t: left + (t - t0) * (W - left - 20) / (t1 - t0)  # noqa: E731
     iv = prio_intervals(sig, t0, t1)
-    h = 40 + 28 * len(LANES) + 3 * ROW + 60
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" font-family="Arial" font-size="12">',
+    y0 = 82
+    top = y0 + lane * len(LANES) + 10
+    names = ["BTN", "P_REACT", "VCP_TX"]
+    h = top + ROW * len(names) + 78
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" font-family="Arial" font-size="{fs}">',
          f'<rect width="{W}" height="{h}" fill="white"/>',
-         '<text x="10" y="20" font-size="14" font-weight="bold">Хронологія AO: натискання B1 посеред dump '
-         '(ЛР5, os-trace; пріоритет поточної задачі на PB12..PB14)</text>']
-    y0 = 40
+         '<text x="10" y="24" font-size="20" font-weight="bold">Хронологія AO: натискання B1 посеред dump</text>',
+         '<text x="10" y="48" font-size="18">ЛР5, сценарій os-trace; пріоритет поточної задачі на PB12..PB14</text>']
     for i, (p, name, col) in enumerate(LANES):
-        y = y0 + 28 * i
-        o.append(f'<text x="10" y="{y + 15}">{name} ({p})</text>')
-        o.append(f'<line x1="{LEFT}" y1="{y + 20}" x2="{W - 20}" y2="{y + 20}" stroke="#e5e7eb"/>')
+        y = y0 + lane * i
+        o.append(f'<text x="10" y="{y + 19}">{name} ({p})</text>')
+        o.append(f'<line x1="{left}" y1="{y + 26}" x2="{W - 20}" y2="{y + 26}" stroke="#e5e7eb"/>')
         for a, b, q in iv:
             if q == p:
-                o.append(f'<rect x="{x(a):.1f}" y="{y + 4}" width="{max(x(b) - x(a), 0.8):.1f}" height="16" fill="{col}"/>')
-    top = y0 + 28 * len(LANES) + 10
-    names = ["BTN", "P_REACT", "VCP_TX"]
+                o.append(f'<rect x="{x(a):.1f}" y="{y + 4}" width="{max(x(b) - x(a), 0.8):.1f}" height="22" fill="{col}"/>')
+    from plot_lr3 import trace  # noqa: E402
     for i, n in enumerate(names):
         yy = top + ROW * i + 22
-        o.append(f'<text x="10" y="{yy - 6}">{n}</text>')
-        from plot_lr3 import trace  # noqa: E402
+        o.append(f'<text x="10" y="{yy - 4}">{n}</text>')
         o.append(trace(sig[n], t0, t1, yy, x))
     for v, txt, dx, anchor in ((press, "B1", -4, "end"), (r, f"реакція {(r - press) / 1e6:.2f} мс", 4, "start")):
         o.append(f'<line x1="{x(v):.1f}" y1="{y0}" x2="{x(v):.1f}" y2="{top + ROW * len(names)}" stroke="#b91c1c" '
                  'stroke-dasharray="4 3"/>')
-        o.append(f'<text x="{x(v) + dx:.1f}" y="{y0 - 4}" fill="#b91c1c" text-anchor="{anchor}">{txt}</text>')
+        o.append(f'<text x="{x(v) + dx:.1f}" y="{y0 - 8}" fill="#b91c1c" text-anchor="{anchor}">{txt}</text>')
     for k in range(0, 21, 2):
         tx = t0 + k * 1_000_000
-        o.append(f'<text x="{x(tx) - 8:.1f}" y="{h - 26}" fill="#555">{k - 6}</text>')
-    o.append(f'<text x="{LEFT}" y="{h - 8}" fill="#555">мс від натискання; час на дроті, логічний аналізатор Wokwi. '
-             'Код 0 — задача простою (у ній — події консолі)</text></svg>')
+        o.append(f'<text x="{x(tx):.1f}" y="{h - 50}" fill="#555" text-anchor="middle">{k - 6}</text>')
+    o.append(f'<text x="10" y="{h - 28}" fill="#555">мс від натискання; час на дроті, логічний аналізатор Wokwi.</text>')
+    o.append(f'<text x="10" y="{h - 8}" fill="#555">Код 0 — задача простою (у ній — події консолі).</text></svg>')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "ao_timeline.svg").write_text("\n".join(o), encoding="utf-8")
-    shares = {}
-    for a, b, q in prio_intervals(sig, sig["BTN"][0][0], sig["BTN"][-1][0]):
-        shares[q] = shares.get(q, 0) + b - a
     print("ao_timeline: реакція", round((r - press) / 1e6, 3), "мс")
 
 

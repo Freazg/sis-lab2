@@ -1,0 +1,28 @@
+@startuml interaction-console
+!include style.iuml
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #E8F0FB
+  BorderColor #3B5B8C
+}
+skinparam ArrowColor #3B5B8C
+left to right direction
+title Взаємодія AO ЛР5 (2/3): обмін подіями з Console\n(лише події QP)
+
+rectangle "Console (3)\nUSART2, USART1" as K
+rectangle " " as PAD #FFFFFF;line:FFFFFF
+rectangle "Controller (6)\nB1, LED, режими" as C
+rectangle "Sensor (5)\nI2C1, MPU-6050" as S
+rectangle "Servo (4)\nTIM3, ШІМ" as V
+rectangle "Traj (2)\nSPI1, W25Q64" as T
+
+K -[hidden]-> PAD
+K --> C : CMD (mode, dump,\nerase); STATUS; PING
+K --> S : CMD (cal, rate); ST
+K --> V : CMD (servo, limits)
+K --> T : CMD (fault powerloss);\nSCAN; TEXT_ACK
+C --> K : ST, READY; TEXT
+S --> K : TEXT
+V --> K : TEXT
+T --> K : TEXT (з ack: DUMP),\nSTATUS, ST
+@enduml

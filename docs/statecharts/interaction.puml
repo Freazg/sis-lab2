@@ -1,50 +1,33 @@
 @startuml interaction
-!pragma layout smetana
-skinparam defaultFontName "DejaVu Sans"
-skinparam defaultFontSize 11
-skinparam shadowing false
+!include style.iuml
 skinparam componentStyle rectangle
-title Взаємодія активних об'єктів ЛР5 (лише події QP; FreeRTOS видно тільки в BSP)
+skinparam rectangle {
+  BackgroundColor #F7F9FC
+  BorderColor #3B5B8C
+}
+skinparam ArrowColor #3B5B8C
+left to right direction
+title Взаємодія AO ЛР5 (1/3): події з переривань і хуків\n(лише події QP; FreeRTOS видно тільки в BSP)
 
 rectangle "Переривання і хуки (bsp.c, stm32c0xx_it.c)" as ISR {
   rectangle "EXTI13 (B1)" as EXTI
-  rectangle "USART2: байти TX/RX\n(лише драйвер)" as U2
+  rectangle "USART2: байти\nTX/RX (лише\nдрайвер)" as U2
   rectangle "хук простою:\nLINE, TX_DONE" as IDLEH
-  rectangle "хук тіку:\nQTIMEEVT_TICK" as TICKH
   rectangle "USART1 TXE" as U1
+  rectangle "хук тіку:\nQTIMEEVT_TICK" as TICKH
 }
 rectangle "Controller (6)\nB1, LED, режими" as C #E8F0FB
+rectangle "Console (3)\nUSART2, USART1" as K #E8F0FB
 rectangle "Sensor (5)\nI2C1, MPU-6050" as S #E8F0FB
 rectangle "Servo (4)\nTIM3, ШІМ" as V #E8F0FB
-rectangle "Console (3)\nUSART2, USART1" as K #E8F0FB
 rectangle "Traj (2)\nSPI1, W25Q64" as T #E8F0FB
 
-EXTI --> C : BUTTON (Q_NEW_X_FROM_ISR, запас 1)
-U2 ..> IDLEH : кільце RX, прапорець «передано»
-IDLEH --> K : LINE (LineEvt), TX_DONE
+EXTI --> C : BUTTON\n(Q_NEW_X_FROM_ISR,\nзапас 1)
+U2 .> IDLEH : кільце RX,\nпрапорець\n«передано»
+IDLEH --> K : LINE (LineEvt),\nTX_DONE
 U1 --> K : AUX_DONE
+TICKH ..> C : TIMEOUT\n(брязкіт)
 TICKH ..> S : TICK 5 мс
 TICKH ..> V : TICK 20 мс
-TICKH ..> T : TIMEOUT (опитування BUSY), OP_TIMEOUT
-TICKH ..> C : TIMEOUT (брязкіт)
-
-K --> C : CMD (mode, dump, erase); STATUS; PING
-K --> S : CMD (cal, rate); ST
-K --> V : CMD (servo, limits)
-K --> T : CMD (fault powerloss); SCAN
-C --> V : MODE
-C --> T : REC_START, PLAY_START, TRAJ_STOP; CMD dump|erase
-C --> K : ST, READY
-C --> S : STATUS, READY
-S --> V : ORIENT (кожен відлік); STATUS
-S --> T : ST
-V --> T : REC_SAMPLE (POST_X, запас 2); PLAY_NEXT; STATUS
-V --> C : ST
-T --> V : PLAY_SAMPLE
-T --> C : TRAJ_READY, TRAJ_END, READY
-T --> K : TEXT (з ack: DUMP), STATUS, ST
-K --> T : TEXT_ACK
-S --> K : TEXT
-V --> K : TEXT
-C --> K : TEXT
+TICKH ..> T : TIMEOUT\n(опитування BUSY),\nOP_TIMEOUT
 @enduml

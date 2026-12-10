@@ -1,6 +1,7 @@
 @startuml sensor
 !include style.iuml
-title AO Sensor — пріоритет 5, App/sensor.c\nвласник I2C1 і MPU-6050; TICK кожні 5 мс (FR-01, FR-02, FR-10, FR-11)
+skinparam titleFontSize 16
+title AO Sensor, 1/2 — пріоритет 5, App/sensor.c\nвласник I2C1 і MPU-6050; TICK кожні 5 мс\n(FR-01, FR-02, FR-10, FR-11)
 
 state sensor {
   sensor : READY / arm TICK; [who_am_i != 0x68] -> lost
@@ -11,21 +12,13 @@ state sensor {
   [*] --> on
   state on {
     on : entry / QActive_recall (запит, що чекав busy)
-    on : init / back_on(): lost -> lost; cal_left -> calibrating; інакше tracking
+    on : init / back_on(): lost -> lost;\n    cal_left -> calibrating; інакше tracking
     state ok {
-      ok : TICK / ok_sample: читання 14 Б, рух, нахил, ORIENT -> Servo
-      ok : CMD [cal] / cal_start
-      state tracking
-      state calibrating {
-        calibrating : TICK / сума gyro; [cal_left == 0] CAL,done
-      }
+      ok : tracking, calibrating,\n    TICK, CMD [cal] — див. 2/2
     }
     state bad {
-      bad : TICK / imu_read; помилка: imu_err++,\n    [> 100 мс] ERR,IMU lost, i2c_recover()
-      state failing
-      state lost {
-        lost : entry / lost = 1, ORIENT(lost) -> Servo
-      }
+      bad : failing, TICK — див. 2/2
+      state lost
     }
     state restoring {
       restoring : entry / mpu6050_reset, arm TIMEOUT MPU6050_STARTUP_MS
@@ -40,15 +33,10 @@ state sensor {
     busy : ST, CMD / QActive_defer
   }
 
-  ok --> failing : TICK [помилка читання]
-  calibrating --> tracking : TICK [cal_left == 0]
-  ok --> calibrating : CMD [cal]
-  bad --> tracking : TICK [читання OK, !lost, cal_left == 0]
-  bad --> calibrating : TICK [читання OK, !lost, cal_left]
-  bad --> lost : TICK [> APP_IMU_LOST_MS без відповіді]
+  ok -[hidden]right-> bad
   lost --> restoring : TICK [читання OK]
-  restoring --> on : TIMEOUT / mpu6050_configure, IMU,restored; back_on()
+  restoring --> on : TIMEOUT / mpu6050_configure,\nIMU,restored; back_on()
   on --> busy : ST [скидання MPU]
-  busy --> on : TIMEOUT / st_mpu_finish -> Traj
+  busy --> on : TIMEOUT / st_mpu_finish\n-> Traj
 }
 @enduml

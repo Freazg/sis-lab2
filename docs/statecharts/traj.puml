@@ -1,6 +1,7 @@
 @startuml traj
 !include style.iuml
-title AO Traj (1/2: запис, відтворення, самотест) — пріоритет 2, App/trajectory.c\nвласник SPI1 і W25Q64: запис (FR-07), відтворення (FR-08), dump і erase (FR-09)
+skinparam titleFontSize 16
+title AO Traj (1/3: суперстан, відтворення, самотест) — пріоритет 2,\nApp/trajectory.c; власник SPI1 і W25Q64: запис (FR-07),\nвідтворення (FR-08), dump і erase (FR-09)
 
 state traj {
   traj : TIMEOUT (POLL) [BUSY і < W25Q_T_SE_MAX] / знову через тік
@@ -11,44 +12,33 @@ state traj {
   traj : ST, REC_START, PLAY_START, CMD [cap spi] / QActive_defer
   traj : TEXT_ACK, OP_TIMEOUT, REC_SAMPLE, PLAY_NEXT, TRAJ_STOP /\n    ігноруються (запізнілі)
 
-  [*] --> idle
   state idle {
     idle : entry / recall_all
-    idle : REC_START [помилка стирання] / ERR,flash_erase, TRAJ_READY(!ok)
-    idle : PLAY_START [траєкторії немає] / ERR,no_trajectory, TRAJ_READY(!ok)
-  }
-  state rec {
-    rec : REC_SAMPLE / у сторінку; повна -> flash_start (програмування)
-    rec : TRAJ_STOP [програмування триває] / QActive_defer
-    rec : FLASH_READY / [powerloss] reset; recall_all
-    rec : exit / REC,DONE
-    state rec_starting
-    state rec_on {
-      rec_on : FLASH_READY [межа сектора] / flash_start (стирання);\n    [флеш заповнена] TRAJ_END -> Controller
-    }
-    state rec_closing
+    idle : REC_START [помилка стирання] /\n    ERR,flash_erase, TRAJ_READY(!ok)
+    idle : PLAY_START [траєкторії немає] /\n    ERR,no_trajectory, TRAJ_READY(!ok)
   }
   state play {
-    play : PLAY_NEXT / наступний семпл -> Servo (PLAY_SAMPLE), sent++;\n    [кінець і Servo застосував усі надіслані] TRAJ_END -> Controller
-  }
-  state op {
-    op : довгі операції — діаграма traj-op
+    play : PLAY_NEXT / наступний семпл -> Servo\n    (PLAY_SAMPLE), sent++;\n    [кінець і Servo застосував усі надіслані]\n    TRAJ_END -> Controller
   }
   state job {
     job : entry / FLASH_READY собі (LIFO)
-    job : FLASH_READY / крок самотесту W25Q64 (cap spi)
+    job : FLASH_READY / крок самотесту\n    W25Q64 (cap spi)
+  }
+  state rec {
+    rec : запис — діаграма Traj, 2/3
+  }
+  state op {
+    op : довгі операції — діаграма Traj, 3/3
   }
 
-  idle --> rec_starting : REC_START / flash_start (стирання 1-го сектора)
-  idle --> play : PLAY_START [перша сторінка] / TRAJ_READY(ok)
-  idle --> job : ST / клон ланцюжка
-  rec_starting --> rec_on : FLASH_READY / TRAJ_READY(REC, ok)
-  rec_on --> rec_closing : TRAJ_STOP [неповна сторінка] / flash_start
-  rec_on --> idle : TRAJ_STOP [сторінка порожня]
-  rec_closing --> idle : FLASH_READY
-  play --> idle : TRAJ_STOP / PLAY,DONE
-  job --> idle : FLASH_READY [останній крок]
-  idle --> op : SCAN, CMD [dump], CMD [erase]
-  op --> idle : кінець операції або OP_TIMEOUT
+  [*] --> idle
+  idle --> play : PLAY_START [перша сторінка] /\nTRAJ_READY(ok)
+  play --> idle : TRAJ_STOP /\nPLAY,DONE
+  idle --> job : ST / клон\nланцюжка
+  job --> idle : FLASH_READY\n[останній крок]
+  idle -up-> rec : REC_START
+  rec -down-> idle : кінець запису
+  idle -up-> op : SCAN, CMD [dump],\nCMD [erase]
+  op -down-> idle : кінець операції\nабо OP_TIMEOUT
 }
 @enduml

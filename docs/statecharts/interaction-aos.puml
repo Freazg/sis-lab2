@@ -1,0 +1,26 @@
+@startuml interaction-aos
+!include style.iuml
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #E8F0FB
+  BorderColor #3B5B8C
+}
+skinparam ArrowColor #3B5B8C
+top to bottom direction
+title Взаємодія AO ЛР5 (3/3): події між Controller, Sensor, Servo і Traj\n(лише події QP)
+
+rectangle "Controller (6)\nB1, LED, режими" as C
+rectangle "Sensor (5)\nI2C1, MPU-6050" as S
+rectangle "Servo (4)\nTIM3, ШІМ" as V
+rectangle "Traj (2)\nSPI1, W25Q64" as T
+
+C --> S : STATUS, READY
+C --> V : MODE
+C --> T : REC_START, PLAY_START,\nTRAJ_STOP; CMD dump|erase
+S --> V : ORIENT (кожен\nвідлік); STATUS
+S --> T : ST
+V --> T : REC_SAMPLE (POST_X,\nзапас 2); PLAY_NEXT;\nSTATUS
+V --> C : ST
+T --> V : PLAY_SAMPLE
+T --> C : TRAJ_READY,\nTRAJ_END, READY
+@enduml

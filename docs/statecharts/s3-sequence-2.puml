@@ -1,0 +1,35 @@
+@startuml s3-sequence-2
+title Фрагмент S3 (2/2): після натискання B1 — HOLD, status, кінець dump\n(продовження частини 1/2)
+!include style.iuml
+skinparam sequenceMessageAlign left
+hide footbox
+skinparam ParticipantPadding 2
+skinparam BoxPadding 2
+
+participant "EXTI13\n(ISR)" as ISR
+participant "Controller\n(6)" as C #FDECEC
+participant "Sensor\n(5)" as S #E8F0FB
+participant "Servo\n(4)" as V
+participant "Console\n(3)" as K #E6F4F1
+participant "Traj\n(2)" as T #FDF3E1
+participant "IDLE\n(0, хук)" as I
+
+== Servo обробляє MODE(HOLD) з частини 1/2 ==
+activate V
+V -> V : following →\nholding
+deactivate V
+note over T : dump не\nпереривається:\nTraj бере процесор\nлише коли всі\nвищі AO чекають\nподій
+I -> K : LINE "status"\n(хук простою)
+activate K
+K -> C : STATUS\n(ланцюжок)
+deactivate K
+C -> S : STATUS\n(+ mode)
+S -> V : STATUS\n(+ нахил)
+V -> T : STATUS (+ кути\nсерво)
+T -> K : STATUS\n(+ rec)
+activate K
+K -> K : рядок\nSTATUS →\nпередача
+deactivate K
+== dump закінчується ==
+T -> K : TEXT "DUMP,END,\n…,crc=OK"
+@enduml

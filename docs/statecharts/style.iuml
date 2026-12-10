@@ -1,7 +1,7 @@
 ' Спільний стиль діаграм ЛР5 (PlantUML, рушій smetana — без Graphviz)
 !pragma layout smetana
 skinparam defaultFontName "DejaVu Sans"
-skinparam defaultFontSize 12
+skinparam defaultFontSize 16
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
 skinparam state {
@@ -9,11 +9,11 @@ skinparam state {
   BorderColor #3B5B8C
   ArrowColor #3B5B8C
   FontStyle bold
-  AttributeFontSize 11
+  AttributeFontSize 15
   AttributeFontStyle plain
 }
 skinparam note {
   BackgroundColor #FFF8E1
   BorderColor #C9A227
-  FontSize 11
+  FontSize 15
 }

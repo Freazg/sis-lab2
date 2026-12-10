@@ -1,0 +1,41 @@
+@startuml sensor-on
+!include style.iuml
+skinparam titleFontSize 16
+title AO Sensor, 2/2 — підстани on: ok і bad\n(App/sensor.c; FR-01, FR-02, FR-10, FR-11)
+
+state on {
+  on : init / back_on(): lost -> lost;\n    cal_left -> calibrating; інакше tracking
+  state ok {
+    ok : TICK / ok_sample: читання 14 Б,\n    рух, нахил, ORIENT -> Servo
+    ok : CMD [cal] / cal_start
+    state tracking
+    state calibrating {
+      calibrating : TICK / сума gyro;\n    [cal_left == 0]\n    CAL,done
+    }
+  }
+  state bad {
+    state failing
+    state lost {
+      lost : entry / lost = 1,\n    ORIENT(lost) -> Servo
+    }
+  }
+  state restoring {
+    restoring : див. 1/2
+  }
+
+  note bottom of bad
+    внутрішній перехід bad:
+    TICK / imu_read;
+        помилка: imu_err++,
+        [> 100 мс] ERR,IMU lost,
+        i2c_recover()
+  end note
+  ok --> failing : TICK [помилка читання]
+  calibrating --> tracking : TICK [cal_left == 0]
+  ok --> calibrating : CMD [cal]
+  bad --> tracking : TICK [читання OK,\n!lost, cal_left == 0]
+  bad --> calibrating : TICK [читання OK,\n!lost, cal_left]
+  bad --> lost : TICK [> APP_IMU_LOST_MS\nбез відповіді]
+  lost --> restoring : TICK [читання OK]
+}
+@enduml

@@ -1,0 +1,30 @@
+@startuml traj-rec
+!include style.iuml
+skinparam titleFontSize 16
+title AO Traj (2/3: запис, FR-07) — App/trajectory.c
+
+state traj {
+  traj : внутрішні переходи і ігноровані події — діаграма Traj, 1/3
+  state idle {
+    idle : entry / recall_all
+    idle : REC_START [помилка стирання] /\n    ERR,flash_erase, TRAJ_READY(!ok)
+  }
+  state rec {
+    rec : REC_SAMPLE / у сторінку; повна ->\n    flash_start (програмування)
+    rec : TRAJ_STOP [програмування триває] /\n    QActive_defer
+    rec : FLASH_READY / [powerloss] reset; recall_all
+    rec : exit / REC,DONE
+    state rec_starting
+    state rec_on {
+      rec_on : FLASH_READY [межа сектора] /\n    flash_start (стирання);\n    [флеш заповнена] TRAJ_END -> Controller
+    }
+    state rec_closing
+    rec_starting --> rec_on : FLASH_READY /\nTRAJ_READY(REC, ok)
+    rec_on --> rec_closing : TRAJ_STOP [неповна\nсторінка] / flash_start
+  }
+
+  idle --> rec_starting : REC_START / flash_start\n(стирання 1-го сектора)
+  rec_on --> idle : TRAJ_STOP\n[сторінка порожня]
+  rec_closing --> idle : FLASH_READY
+}
+@enduml

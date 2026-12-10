@@ -1,6 +1,7 @@
 @startuml traj-op
 !include style.iuml
-title AO Traj (2/2: довгі операції dump, erase, сканування) — App/trajectory.c\nсуперстан traj і стан idle — діаграма traj
+skinparam titleFontSize 16
+title AO Traj (3/3: довгі операції dump, erase, сканування)\nApp/trajectory.c; суперстан traj і стан idle — діаграма Traj, 1/3
 
 state traj {
   traj : TIMEOUT (POLL) / опитування BUSY; FLASH_READY собі (LIFO)
@@ -12,26 +13,26 @@ state traj {
     idle : entry / recall_all
   }
   state op {
-    op : entry / arm OP_TIMEOUT (TRAJ_OP_TIMEOUT_MS)
+    op : entry / arm OP_TIMEOUT\n    (TRAJ_OP_TIMEOUT_MS)
     op : exit / disarm OP_TIMEOUT
     op : OP_TIMEOUT / ERR,timeout,op=...
     state walking {
-      walking : entry / FLASH_READY собі (LIFO)
-      walking : FLASH_READY / walk_page(): scan або dump
-      walking : TEXT_ACK, TIMEOUT / наступна порція DUMP
+      walking : entry / FLASH_READY\n    собі (LIFO)
+      walking : FLASH_READY / walk_page():\n    scan або dump
+      walking : TEXT_ACK, TIMEOUT /\n    наступна порція DUMP
     }
     state erasing {
-      erasing : entry, FLASH_READY / наступний сектор: flash_start
+      erasing : entry, FLASH_READY /\n    наступний сектор:\n    flash_start
     }
   }
   state aborting
-  idle --> walking : SCAN / kind = scan
-  idle --> walking : CMD [dump] / kind = dump
-  idle --> erasing : CMD [erase]
-  walking --> idle : FLASH_READY [сторінок більше немає] /\n    DUMP,END або TRAJ і READY -> Controller
-  erasing --> idle : FLASH_READY [16 секторів] / ERASE,DONE
-  op --> aborting : OP_TIMEOUT [флеш зайнята]
-  op --> idle : OP_TIMEOUT [флеш вільна]
+
+  op --> aborting : OP_TIMEOUT\n[флеш\nзайнята]
   aborting --> idle : FLASH_READY
+  op --> idle : OP_TIMEOUT\n[флеш\nвільна]
+  idle -up-> walking : SCAN /\nkind = scan;\nCMD [dump] /\nkind = dump
+  idle -up-> erasing : CMD [erase]
+  walking --> idle : FLASH_READY\n[сторінок\nбільше немає] /\nDUMP,END або\nTRAJ і READY\n-> Controller
+  erasing --> idle : FLASH_READY\n[16 секторів]\n/ ERASE,DONE
 }
 @enduml
