@@ -13,7 +13,7 @@
 
 | Документ | Що всередині |
 |---|---|
-| [docs/lab5-report.md](docs/lab5-report.md) | звіт ЛР5 ([PDF](docs/lab5-report.pdf), [відеозвіт](https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing)) |
+| [docs/lab5-report.md](docs/lab5-report.md) | звіт ЛР5 ([PDF](docs/lab5-report.pdf), [відеозвіт](https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing), [відео запуску й виконання](https://drive.google.com/file/d/1InzPf6SLjB4NP5V8DtSgxdhAZJ2wvoZq/view?usp=sharing)) |
 | [docs/comparison.md](docs/comparison.md) | фінальна таблиця трьох підходів: super loop, FreeRTOS, QP/C; сценарії §9.2–9.3 |
 | [docs/qp-design.md](docs/qp-design.md) | AO, пріоритети, події, AO-власники ресурсів, пам'ять, збірки сценаріїв |
 | [docs/statecharts/](docs/statecharts/) | діаграми станів п'яти AO і взаємодії (PlantUML і SVG) |

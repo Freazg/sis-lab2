@@ -599,9 +599,22 @@ DUMP,END,session=2,samples=0,pages=0,crc=OK
 
 ### 3.17 Відеозвіт
 
-Відео (4:08): https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing
+Відео 1, результати (4:08): https://drive.google.com/file/d/1pQocevS9GhoO4SRNQPz403arO3Ly3ebX/view?usp=sharing
 
-Сценарій — [lab_5/video-script.md](lab_5/video-script.md):
+Відео 2, запуск і виконання (2:04): https://drive.google.com/file/d/1InzPf6SLjB4NP5V8DtSgxdhAZJ2wvoZq/view?usp=sharing
+
+Друге відео додано на зауваження викладача (27.11 і 9.12.2026). Це запис екрана, а не слайди: Wokwi у VS Code, прошивка збірки `47377d16`. На відео:
+
+1. запуск і самотест 9 з 9;
+2. LIVE: серво стежать за нахилом MPU-6050;
+3. команда `status`;
+4. B1: HOLD → REC → PLAY → LIVE, запис і відтворення траєкторії;
+5. команди `tasks` і `qstat`;
+6. `dump` і B1 посеред передачі: `MODE,HOLD` між рядками 281 і 282, dump закінчується з `crc=OK`.
+
+Сценарій — [lab_5/video-demo-script.md](lab_5/video-demo-script.md). Під час запису знайдено ваду лічильника `REC,DONE` (П16).
+
+Сценарій відео 1 — [lab_5/video-script.md](lab_5/video-script.md):
 
 1. три прошивки в S3 (реакція на кнопку під час dump);
 2. очікування ресурсу з м'ютексом і з AO-власником;
