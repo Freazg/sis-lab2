@@ -45,6 +45,23 @@ extern ADC_HandleTypeDef  hadc1;
 
 void Error_Handler(void);
 
+/**
+  * Скидання прапорців I2C перед записом: PE = 0 на кілька тактів APB, потім PE = 1
+  * (RM0490, розд. «I2C software reset»: PE низький щонайменше 3 такти APB).
+  * Модель I2C STM32C0 у Wokwi після читання лишає TXIS = 1, і наступний запис
+  * HAL пише в TXDR ще до адресної фази — обмін зупиняється (проблема 10 у звіті).
+  * На кристалі при вільній шині скидання лише очищає ISR і на шині нічого не змінює.
+  */
+static inline void i2c_clear_flags(I2C_HandleTypeDef *hi2c)
+{
+  __HAL_I2C_DISABLE(hi2c);
+  for (volatile int i = 0; i < 3; i++)
+  {
+    (void)hi2c->Instance->CR1;
+  }
+  __HAL_I2C_ENABLE(hi2c);
+}
+
 #ifdef __cplusplus
 }
 #endif

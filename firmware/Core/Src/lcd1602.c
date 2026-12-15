@@ -16,12 +16,28 @@
 
 static I2C_HandleTypeDef *lcd_i2c;
 
-/** Один нібл: E=1, потім E=0 — HD44780 захоплює дані по спаду E. */
+/** Один байт на виходи PCF8574 (P0..P7), окрема I2C-транзакція. */
+static HAL_StatusTypeDef pcf_write(uint8_t value)
+{
+  i2c_clear_flags(lcd_i2c);
+  return HAL_I2C_Master_Transmit(lcd_i2c, LCD1602_I2C_ADDR << 1, &value, 1, LCD_TIMEOUT_MS);
+}
+
+/**
+  * Один нібл: E=1, потім E=0 — HD44780 захоплює дані по спаду E.
+  * Два однобайтні обміни замість одного двобайтного: модель I2C STM32C0 у Wokwi
+  * після preload TXDR у HAL_I2C_Master_Transmit не передає другий байт (проблема 10).
+  * Для PCF8574 це те саме: кожен байт одразу з'являється на виходах (datasheet, розд. 8.2).
+  */
 static HAL_StatusTypeDef write_nibble(uint8_t nibble, uint8_t rs)
 {
   uint8_t base = (uint8_t)((nibble & 0x0FU) << 4) | PCF_BL | (rs ? PCF_RS : 0U);
-  uint8_t buf[2] = { (uint8_t)(base | PCF_EN), base };
-  return HAL_I2C_Master_Transmit(lcd_i2c, LCD1602_I2C_ADDR << 1, buf, sizeof buf, LCD_TIMEOUT_MS);
+  HAL_StatusTypeDef st = pcf_write((uint8_t)(base | PCF_EN));
+  if (st == HAL_OK)
+  {
+    st = pcf_write(base);
+  }
+  return st;
 }
 
 static HAL_StatusTypeDef write_byte(uint8_t value, uint8_t rs)

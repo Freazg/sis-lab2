@@ -4,6 +4,7 @@
 #   make image    — один раз зібрати образ stm32-build (docker/Dockerfile)
 #   make build    — зібрати прошивку в контейнері -> firmware/build/firmware.{elf,hex,bin}
 #   make sim      — headless-прогін у Wokwi CLI (потрібен WOKWI_CLI_TOKEN), вивід UART у консоль
+#   make check    — автоматична перевірка bring-up сценарієм test/bringup.yaml (ADC, I2C, GPIO)
 #   make flash    — Форма B: «прошивка» = перезапуск симулятора з новим ELF (див. нижче)
 #   make flash-hw — прошити справжню NUCLEO-C031C6 через ST-Link (st-flash)
 #   make monitor  — UART-термінал до справжньої плати (picocom, 115200 8N1)
@@ -24,7 +25,7 @@ SIM_TIMEOUT ?= 10000
 DOCKER_RUN = docker run --rm -v "$(CURDIR)":/workspace -w /workspace \
              --user $(shell id -u):$(shell id -g) $(IMAGE)
 
-.PHONY: all image build clean sim flash flash-hw monitor
+.PHONY: all image build clean sim check flash flash-hw monitor
 
 all: build
 
@@ -41,6 +42,11 @@ clean:
 # Токен: https://wokwi.com/dashboard/ci  ->  export WOKWI_CLI_TOKEN=...
 sim: $(ELF)
 	wokwi-cli --timeout $(SIM_TIMEOUT) --expect-text "tick 3" .
+
+# Сценарій: WHO_AM_I, потенціометр, нахил MPU-6050, кнопка B1 -> HOLD; запис аналізатора у VCD.
+check: $(ELF)
+	wokwi-cli --timeout 15000 --scenario test/bringup.yaml \
+	          --serial-log-file docs/captures/lr1-check.serial.log --vcd-file lr1-check.vcd .
 
 flash: $(ELF)
 	@echo "Форма B (Wokwi): ELF готовий -> $(ELF)"

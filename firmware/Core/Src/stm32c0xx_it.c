@@ -34,3 +34,13 @@ void SysTick_Handler(void)
 {
   HAL_IncTick();
 }
+
+/** I2C1: події та помилки на одній лінії (RM0490, таблиця векторів). */
+void I2C1_IRQHandler(void)
+{
+  if ((hi2c1.Instance->ISR & (I2C_FLAG_BERR | I2C_FLAG_ARLO | I2C_FLAG_OVR)) != 0U)
+  {
+    HAL_I2C_ER_IRQHandler(&hi2c1);
+  }
+  HAL_I2C_EV_IRQHandler(&hi2c1);
+}

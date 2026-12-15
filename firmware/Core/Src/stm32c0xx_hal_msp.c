@@ -53,6 +53,10 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c)
     g.Alternate = GPIO_AF6_I2C1;
     HAL_GPIO_Init(GPIOB, &g);
     __HAL_RCC_I2C1_CLK_ENABLE();
+    /* I2C1 event + error (одна лінія на C0): для запису кількох байтів через
+     * HAL_I2C_Master_Seq_Transmit_IT (див. i2c_write_regs у main.c). */
+    HAL_NVIC_SetPriority(I2C1_IRQn, 1, 0);
+    HAL_NVIC_EnableIRQ(I2C1_IRQn);
   }
 }
 
@@ -60,6 +64,7 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef *hi2c)
 {
   if (hi2c->Instance == I2C1)
   {
+    HAL_NVIC_DisableIRQ(I2C1_IRQn);
     __HAL_RCC_I2C1_CLK_DISABLE();
     HAL_GPIO_DeInit(GPIOB, I2C1_SCL_Pin | I2C1_SDA_Pin);
   }

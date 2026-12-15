@@ -49,6 +49,8 @@ static void     report_status(const char *name, HAL_StatusTypeDef st);
 static void     i2c_scan(void);
 static uint8_t  mpu6050_probe(void);
 static int      mpu6050_read_accel(int16_t acc[3]);
+static HAL_StatusTypeDef mpu6050_read(uint8_t reg, uint8_t *buf, uint16_t len);
+static HAL_StatusTypeDef i2c_write_regs(uint16_t addr, uint8_t *data, uint16_t len);
 static uint16_t adc_read_pot(void);
 
 static const char *const hal_status_str[] = { "OK", "ERROR", "BUSY", "TIMEOUT" };
@@ -180,22 +182,81 @@ static void i2c_scan(void)
   printf(found ? "  (%lu device(s))\r\n" : " none\r\n", found);
 }
 
+/**
+  * Читання регістрів MPU-6050: запис номера регістра, STOP, потім читання.
+  * HAL_I2C_Mem_Read робить це з repeated START, а модель I2C STM32C0 у Wokwi
+  * repeated START не підтримує: обмін зупиняється після номера регістра і HAL
+  * чекає до таймауту (проблема 9 у звіті). MPU-6050 зберігає вказівник регістра
+  * між транзакціями (Register Map rev 4.2, розд. 2), тому дані ті самі; на
+  * справжній платі цей шлях теж коректний.
+  */
+static HAL_StatusTypeDef mpu6050_read(uint8_t reg, uint8_t *buf, uint16_t len)
+{
+  i2c_clear_flags(&hi2c1);
+  HAL_StatusTypeDef st = HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, &reg, 1, I2C_TIMEOUT_MS);
+  if (st == HAL_OK)
+  {
+    st = HAL_I2C_Master_Receive(&hi2c1, MPU6050_ADDR, buf, len, I2C_TIMEOUT_MS);
+  }
+  return st;
+}
+
+/**
+  * Запис кількох байтів одним обміном (номер регістра + дані).
+  * HAL_I2C_Master_Transmit і HAL_I2C_Mem_Write у моделі Wokwi не годяться: перший
+  * кладе байт у TXDR ще до START (preload) і модель не передає другий байт, другий
+  * використовує RELOAD, і модель не виставляє TCR (проблема 11). Послідовна функція
+  * з I2C_OTHER_AND_LAST_FRAME не робить preload: START, NBYTES = len, AUTOEND, кожен
+  * байт пише обробник переривання по TXIS. Шина та сама, що й від HAL_I2C_Mem_Write.
+  */
+static HAL_StatusTypeDef i2c_write_regs(uint16_t addr, uint8_t *data, uint16_t len)
+{
+  i2c_clear_flags(&hi2c1);
+  HAL_StatusTypeDef st = HAL_I2C_Master_Seq_Transmit_IT(&hi2c1, addr, data, len, I2C_OTHER_AND_LAST_FRAME);
+  uint32_t t0 = HAL_GetTick();
+  while (st == HAL_OK && HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY)
+  {
+    if (HAL_GetTick() - t0 > I2C_TIMEOUT_MS)
+    {
+      st = HAL_TIMEOUT;
+    }
+  }
+  if (st == HAL_TIMEOUT)
+  {
+    /* Обмін не завершився: повернути драйвер і периферію в початковий стан. */
+    (void)HAL_I2C_DeInit(&hi2c1);
+    (void)MX_I2C1_Init();
+  }
+  else if (st == HAL_OK && HAL_I2C_GetError(&hi2c1) != HAL_I2C_ERROR_NONE)
+  {
+    st = HAL_ERROR;
+  }
+  return st;
+}
+
 /** Читає WHO_AM_I і виводить MPU-6050 зі sleep. Повертає 1, якщо чіп відповів 0x68. */
 static uint8_t mpu6050_probe(void)
 {
   uint8_t who = 0;
-  if (HAL_I2C_Mem_Read(&hi2c1, MPU6050_ADDR, MPU6050_REG_WHO_AM_I, I2C_MEMADD_SIZE_8BIT,
-                       &who, 1, I2C_TIMEOUT_MS) != HAL_OK)
+  HAL_StatusTypeDef st = mpu6050_read(MPU6050_REG_WHO_AM_I, &who, 1);
+  if (st != HAL_OK)
   {
-    printf("MPU-6050: no ACK at 0x68\r\n");
+    printf("MPU-6050: WHO_AM_I read failed\r\n       -> HAL_%s, I2C ErrorCode = 0x%02lX\r\n",
+           hal_status_str[st & 3U], HAL_I2C_GetError(&hi2c1));
     return 0;
   }
   printf("MPU-6050: WHO_AM_I = 0x%02X (%s)\r\n", who,
          who == MPU6050_WHO_AM_I_VAL ? "match" : "unexpected");
 
-  uint8_t wake = 0x00; /* PWR_MGMT_1: SLEEP=0, CLKSEL=internal 8 MHz */
-  HAL_I2C_Mem_Write(&hi2c1, MPU6050_ADDR, MPU6050_REG_PWR_MGMT1, I2C_MEMADD_SIZE_8BIT,
-                    &wake, 1, I2C_TIMEOUT_MS);
+  uint8_t wake[2] = { MPU6050_REG_PWR_MGMT1, 0x00 }; /* SLEEP=0, CLKSEL=internal 8 MHz */
+  st = i2c_write_regs(MPU6050_ADDR, wake, sizeof wake);
+  uint8_t pwr = 0xFF;
+  if (st == HAL_OK)
+  {
+    st = mpu6050_read(MPU6050_REG_PWR_MGMT1, &pwr, 1);
+  }
+  printf("MPU-6050: PWR_MGMT_1 <- 0x00, read back 0x%02X (%s)\r\n", pwr,
+         st == HAL_OK && pwr == 0x00U ? "awake" : "FAIL");
   return who == MPU6050_WHO_AM_I_VAL;
 }
 
@@ -203,8 +264,7 @@ static uint8_t mpu6050_probe(void)
 static int mpu6050_read_accel(int16_t acc[3])
 {
   uint8_t raw[6];
-  if (HAL_I2C_Mem_Read(&hi2c1, MPU6050_ADDR, MPU6050_REG_ACCEL_X_H, I2C_MEMADD_SIZE_8BIT,
-                       raw, sizeof raw, I2C_TIMEOUT_MS) != HAL_OK)
+  if (mpu6050_read(MPU6050_REG_ACCEL_X_H, raw, sizeof raw) != HAL_OK)
   {
     return -1;
   }

@@ -2,5 +2,6 @@
 version = 1
 firmware = 'firmware/build/firmware.hex'
 elf = 'firmware/build/firmware.elf'
-# GDB-сервер симулятора: arm-none-eabi-gdb -ex "target remote :3333" firmware/build/firmware.elf
-gdbServerPort = 3333
+# gdbServerPort тут не вказано: з ним wokwi-cli без сценарію ставить симуляцію на паузу
+# до підключення GDB і make sim зависає (проблема 12). Для налагодження в VS Code:
+# F1 -> "Wokwi: Start Simulator and Wait for Debugger".
