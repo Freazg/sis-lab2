@@ -15,8 +15,7 @@
 
 Мінімум для здачі (3 компоненти з трьома різними інтерфейсами) виконано: **I²C** (MPU-6050, LCD1602) + **ADC** (потенціометр) + **GPIO** (кнопка). Компонентів поза пулом у схемі немає.
 
-> Номери розділів/таблиць вказано за ревізіями документів у розділі 5.
-> Перед здачею відкрийте кожен PDF і допишіть номер сторінки там, де стоїть «стор. —».
+> Номери розділів, таблиць і сторінок вказано за ревізіями документів у розділі 5 (сторінки — за номером сторінки PDF).
 
 ## 1. Мікроконтролер і плата
 
@@ -52,10 +51,10 @@
 
 | Параметр | Значення | Джерело |
 |---|---|---|
-| Інтерфейс | I²C, до 400 kHz (у нас 100 kHz Standard mode) | PS-MPU-6000A-00 rev 3.4, розд. «I²C Timing Characterization», стор. — |
-| Адреса | 0x68 (AD0 = 0), 0x69 (AD0 = 1) | PS-MPU-6000A-00, розд. «I²C Interface», стор. — |
-| Живлення | Чип: VDD 2.375–3.46 V. Модуль GY-521 має LDO, тому VCC = 3.3–5 V | PS-MPU-6000A-00, розд. «Electrical Specifications», стор. — |
-| Струм | ~3.9 mA (гіро + акселерометр) | PS-MPU-6000A-00, розд. «Electrical Specifications», стор. — |
+| Інтерфейс | I²C, до 400 kHz (у нас 100 kHz Standard mode) | PS-MPU-6000A-00 rev 3.4, розд. 6.7 «I²C Timing Characterization», стор. 18 |
+| Адреса | 0x68 (AD0 = 0), 0x69 (AD0 = 1) | PS-MPU-6000A-00, розд. 9.2 «I²C Interface», стор. 33 |
+| Живлення | Чип: VDD 2.375–3.46 V. Модуль GY-521 має LDO, тому VCC = 3.3–5 V | PS-MPU-6000A-00, розд. 6.3 «Electrical and Other Common Specifications», стор. 14 |
+| Струм | ~3.9 mA (гіро + акселерометр) | PS-MPU-6000A-00, розд. 6.3, «Normal Operating Current», стор. 14 |
 | Ідентифікація | `WHO_AM_I` (0x75) = 0x68 | RM-MPU-6000A-00 rev 4.2, Register 117, стор. 45 |
 | Запуск вимірів | `PWR_MGMT_1` (0x6B) = 0x00 — вихід зі sleep | RM-MPU-6000A-00, Register 107, стор. 40 |
 | Дані | `ACCEL_XOUT_H..ACCEL_ZOUT_L` (0x3B–0x40), ±2 g = 16384 LSB/g | RM-MPU-6000A-00, Registers 59–64, стор. 29 |
@@ -68,7 +67,7 @@
 | Інтерфейс | I²C до 100 kHz (PCF8574) → 4-бітна шина HD44780 | PCF8574 datasheet (NXP / TI), розд. «Characteristics of the I²C-bus» |
 | Адреса | 0x27 (A0..A2 = 1, PCF8574 без «A») | PCF8574 datasheet, розд. «Addressing»; Wokwi — атрибут `i2cAddress` |
 | Розводка PCF8574 → HD44780 | P0 = RS, P1 = RW, P2 = E, P3 = підсвітка, P4..P7 = D4..D7 | [docs.wokwi.com/parts/wokwi-lcd1602](https://docs.wokwi.com/parts/wokwi-lcd1602) |
-| Ініціалізація | > 40 мс після живлення, 3× `0x3`, `0x2` (4-bit), `0x28`, `0x08`, `0x01`, `0x06`, `0x0C` | HD44780U datasheet (Hitachi), Figure 24 «4-Bit Interface», стор. — |
+| Ініціалізація | > 40 мс після живлення, 3× `0x3`, `0x2` (4-bit), `0x28`, `0x08`, `0x01`, `0x06`, `0x0C` | HD44780U datasheet (Hitachi), Figure 24 «4-Bit Interface», стор. 46 |
 | Затримки | Clear/Home ≤ 1.52 мс, інші команди 37 мкс | HD44780U datasheet, Table 6 «Instructions» |
 | Живлення | 5 V (контраст LCD розрахований на 5 V) | HD44780U datasheet, «Electrical Characteristics» |
 | Роль у ЛР1 | Дисплей стану: pitch/roll з MPU-6050, значення потенціометра, режим LIVE/HOLD | — |
@@ -111,7 +110,7 @@
 1. STMicroelectronics, *DS13867 — STM32C031x4/x6 datasheet*. https://www.st.com/resource/en/datasheet/stm32c031c6.pdf
 2. STMicroelectronics, *RM0490 — STM32C0x1 reference manual*. https://www.st.com/resource/en/reference_manual/rm0490-stm32c0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf
 3. STMicroelectronics, *UM2953 — STM32 Nucleo-64 board (MB1717)*. https://www.st.com/resource/en/user_manual/um2953-stm32-nucleo64-board-mb1717-stmicroelectronics.pdf
-4. InvenSense, *MPU-6000/MPU-6050 Product Specification, PS-MPU-6000A-00 rev 3.4*. https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf
+4. InvenSense, *MPU-6000/MPU-6050 Product Specification, PS-MPU-6000A-00 rev 3.4*. https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf (16.12.2026 сайт InvenSense повертав 503, сторінки звірено за архівною копією: https://web.archive.org/web/2024/https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf)
 5. InvenSense, *MPU-6000/MPU-6050 Register Map and Descriptions, RM-MPU-6000A-00 rev 4.2*. https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map1.pdf
 6. NXP, *PCF8574; PCF8574A — Remote 8-bit I/O expander for I²C-bus*. https://www.nxp.com/docs/en/data-sheet/PCF8574_PCF8574A.pdf
 7. Hitachi, *HD44780U (LCD-II) Dot Matrix Liquid Crystal Display Controller/Driver*. https://www.sparkfun.com/datasheets/LCD/HD44780.pdf
