@@ -396,7 +396,7 @@ static HAL_StatusTypeDef MX_ADC1_Init(void)
   hadc1.Init.ClockPrescaler        = ADC_CLOCK_SYNC_PCLK_DIV2; /* 24 MHz <= 35 MHz max */
   hadc1.Init.Resolution            = ADC_RESOLUTION_12B;
   hadc1.Init.DataAlign             = ADC_DATAALIGN_RIGHT;
-  hadc1.Init.ScanConvMode          = ADC_SCAN_DISABLE;
+  hadc1.Init.ScanConvMode          = ADC_SCAN_SEQ_FIXED; /* як у коді CubeMX */
   hadc1.Init.EOCSelection          = ADC_EOC_SINGLE_CONV;
   hadc1.Init.LowPowerAutoWait      = DISABLE;
   hadc1.Init.LowPowerAutoPowerOff  = DISABLE;
@@ -416,7 +416,7 @@ static HAL_StatusTypeDef MX_ADC1_Init(void)
   }
 
   ch.Channel      = POT_ADC_CHANNEL;
-  ch.Rank         = ADC_REGULAR_RANK_1;
+  ch.Rank         = ADC_RANK_CHANNEL_NUMBER; /* фіксований секвенсер: порядок за номером каналу */
   ch.SamplingTime = ADC_SAMPLINGTIME_COMMON_1;
   if (HAL_ADC_ConfigChannel(&hadc1, &ch) != HAL_OK)
   {
