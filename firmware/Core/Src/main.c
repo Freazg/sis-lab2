@@ -359,14 +359,17 @@ static HAL_StatusTypeDef MX_USART2_UART_Init(void)
 }
 
 /**
-  * Timing 0xB0420F13 для I2CCLK = 48 MHz, Standard mode 100 kHz:
-  * PRESC=11 (tPRESC=250 нс), SCLL=0x13 (5 мкс), SCLH=0x0F (4 мкс),
-  * SDADEL=2, SCLDEL=4 — відповідає RM0490 "I2C timing settings" (масштабовано з 8 MHz).
+  * Timing 0x10805D88 — розраховано CubeMX 6.19 (firmware.ioc) для I2CCLK = PCLK = 48 MHz,
+  * Standard mode 100 kHz, rise/fall 100 нс, аналоговий фільтр: PRESC=1 (41,7 нс),
+  * SCLL=0x88 (5,71 мкс), SCLH=0x5D (3,92 мкс), SCLDEL=8, SDADEL=0.
+  * Попереднє значення 0xB0420F13 було розраховане вручну: (20+16)·250 нс = 9,0 мкс
+  * + tSYNC дає ≈ 104–109 кГц, понад межу Standard mode (проблема 13). Модель Wokwi
+  * TIMINGR не враховує: SCL там завжди 10 мкс (docs/captures/lr1-check.vcd).
   */
 static HAL_StatusTypeDef MX_I2C1_Init(void)
 {
   hi2c1.Instance              = I2C1;
-  hi2c1.Init.Timing           = 0xB0420F13;
+  hi2c1.Init.Timing           = 0x10805D88;
   hi2c1.Init.OwnAddress1      = 0;
   hi2c1.Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;
   hi2c1.Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;

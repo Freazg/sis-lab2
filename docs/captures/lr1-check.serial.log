@@ -1,0 +1,16 @@
+
+==== LR1 bring-up: NUCLEO-C031C6 (STM32C031C6, Cortex-M0+) ====
+HAL v1.4.1, SYSCLK = 48000000 Hz
+[ OK ] SystemClock 48MHz
+[ OK ] GPIO (LED, B1)
+[ OK ] USART2 115200 8N1
+[ OK ] I2C1 100 kHz[ OK ] ADC1 IN0 12-bit
+I2C1 scan: 0x27 0x68  (2 device(s))
+MPU-6050: WHO_AM_I = 0x68 (match)MPU-6050: PWR_MGMT_1 <- 0x00, read back 0x00 (awake)
+[ OK ] LCD1602 @0x27 init
+Ready. B1 -> LIVE/HOLD.
+tick 1 | t=2360 ms | pot=2050 | acc=     0      0  16384 | pitch=  +0 roll=  +0 | LIVE
+tick 2 | t=3360 ms | pot=3071 | acc= -8192      0  14254 | pitch= +30 roll=  +0 | LIVE
+tick 3 | t=4360 ms | pot=3071 | acc= -8192      0  14254 | pitch= +30 roll=  +0 | LIVE
+[B1] HOLD
+tick 4 | t=5360 ms | pot=3071 | acc= -8192      0  14254 | pitch= +30 roll=  +0 | HOLDtick 5 
