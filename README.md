@@ -1,5 +1,7 @@
 # ЛР1 — Bring-up STM32 (Wokwi) · Motion-Mirroring Teleoperator
 
+**Звіт:** [docs/report.md](docs/report.md) · [docs/report.pdf](docs/report.pdf) · **Відеозвіт (2:15):** [Google Drive](https://drive.google.com/file/d/1FaKEK0b2zNrTxTeUJfwfi40CuQ0KPPkL/view?usp=sharing)
+
 Прошивка на **STM32 HAL (C)** для **NUCLEO-C031C6** у симуляторі **Wokwi** (форма B).
 Збирається в Docker. На хості не треба нічого ставити, крім Docker і VS Code.
 

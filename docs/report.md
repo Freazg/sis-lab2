@@ -336,7 +336,7 @@ SCL у моделі має період рівно 10,0 мкс (медіана �
 
 ## 6. Відеозвіт
 
-Відео (VIDEO_DURATION): [Google Drive — відеозвіт ЛР1](VIDEO_LINK). Зміст:
+Відео (2:15): [Google Drive — відеозвіт ЛР1](https://drive.google.com/file/d/1FaKEK0b2zNrTxTeUJfwfi40CuQ0KPPkL/view?usp=sharing). Зміст:
 
 - представлення (ім'я, курс, група);
 - збірка в Docker;
