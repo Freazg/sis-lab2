@@ -1,0 +1,17 @@
+
+==== LR1 bring-up: NUCLEO-C031C6 (STM32C031C6, Cortex-M0+) ====
+HAL v1.4.1, SYSCLK = 48000000 Hz
+[ OK ] SystemClock 48MHz
+[ OK ] GPIO (LED, B1)
+[ OK ] USART2 115200 8N1
+[ OK ] I2C1 100 kHz[ OK ] ADC1 IN0 12-bit
+I2C1 scan: 0x27 0x68  (2 device(s))
+MPU-6050: no ACK at 0x68
+[FAIL] LCD1602 @0x27 init
+       -> HAL_ERROR
+Ready. B1 -> LIVE/HOLD.
+
+tick 1 | t=2332 ms | pot=2050 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+tick 2 | t=3332 ms | pot=2050 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+tick 3 | t=4332 ms | pot=2050 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+tick 4 | t=5332 ms | pot=2050 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE

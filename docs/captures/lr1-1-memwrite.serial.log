@@ -1,0 +1,26 @@
+
+==== LR1 bring-up: NUCLEO-C031C6 (STM32C031C6, Cortex-M0+) ====
+HAL v1.4.1, SYSCLK = 48000000 Hz
+[ OK ] SystemClock 48MHz
+[ OK ] GPIO (LED, B1)
+[ OK ] USART2 115200 8N1
+[ OK ] I2C1 100 kHz[ OK ] ADC1 IN0 12-bit
+I2C1 scan: 0x27 0x68  (2 device(s))
+MPU-6050: WHO_AM_I = 0x68 (match)MPU-6050: PWR_MGMT_1 <- 0x00, read back 0xFF (FAIL)
+[FAIL] LCD1602 @0x27 init
+       -> HAL_ERROR
+Ready. B1 -> LIVE/HOLD.
+tick 1 | t=2339 ms | pot=2050 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+tick 2 | t=3339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+tick 3 | t=4339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | LIVE
+[B1] HOLD
+tick 4 | t=5339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 5 | t=6339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 6 | t=7339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 7 | t=8339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 8 | t=9339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 9 | t=10339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 10 | t=11339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 11 | t=12339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 12 | t=13339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD
+tick 13 | t=14339 ms | pot=3071 | acc=     0      0      0 | pitch=  +0 roll=  +0 | HOLD

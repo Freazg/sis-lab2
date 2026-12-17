@@ -1,20 +1,31 @@
 # ЛР1 — Bring-up STM32 (Wokwi) · Motion-Mirroring Teleoperator
 
+**Звіт:** [docs/report.md](docs/report.md) · [docs/report.pdf](docs/report.pdf) · **Відеозвіт (2:15):** [Google Drive](https://drive.google.com/file/d/1FaKEK0b2zNrTxTeUJfwfi40CuQ0KPPkL/view?usp=sharing)
+
 Прошивка на **STM32 HAL (C)** для **NUCLEO-C031C6** у симуляторі **Wokwi** (форма B).
 Збирається в Docker. На хості не треба нічого ставити, крім Docker і VS Code.
 
 ```
 /docker/Dockerfile              тулчейн-образ (ubuntu:22.04 + gcc-arm-none-eabi + newlib + srecord)
-/firmware/                      HAL-проєкт у структурі CubeMX (Core/, Drivers/, startup, .ld, Makefile)
+/firmware/                      HAL-проєкт CubeMX (firmware.ioc, Core/, Drivers/, startup, .ld, Makefile)
 /docs/PRD.md                    вимоги до продукту
 /docs/hardware-components.md    компоненти, піни, посилання на datasheet
 /docs/report.md                 звіт ЛР1
-/docs/screenshots/              скріншоти CubeMX / Wokwi / логічного аналізатора
+/docs/screenshots/              скріншоти CubeMX / Wokwi / осцилограми I2C
+/docs/captures/                 логи UART і декодування I2C (до/після виправлень), вікна для PulseView
+/test/bringup.yaml              сценарій автоматичної перевірки для Wokwi CLI
+/tools/                         вікна VCD і рисунки I2C
 /diagram.json, /wokwi.toml      схема і конфіг симулятора
 /Makefile                       обгортка над Docker
 ```
 
 ## Швидкий старт
+
+Перевірити, що Docker daemon запущений (на macOS — відкрити Docker Desktop):
+
+```bash
+docker info
+```
 
 Один раз зібрати образ тулчейну:
 
@@ -39,18 +50,26 @@ make build
 make sim
 ```
 
+Автоматична перевірка bring-up (WHO_AM_I, потенціометр, нахил MPU-6050, кнопка B1) з записом аналізатора:
+
+```bash
+make check
+```
+
+Конфігурація пінів і тактування — `firmware/firmware.ioc` (STM32CubeMX 6.19.0, плата NUCLEO-C031C6).
+
 ## Що робить прошивка
 
-| Інтерфейс | Пін | Що видно |
-|---|---|---|
-| USART2 115200 8N1 | PA2/PA3 | банер, таблиця `[ OK ]` для кожного `MX_*_Init()`, `tick N …` |
-| I2C1 100 kHz | PB8/PB9 | I²C-скан → `0x68`, `MPU-6050: WHO_AM_I = 0x68 (match)` |
-| ADC1_IN0 | PA0 | `pot=0..4095`; серво pan повторює потенціометр |
-| TIM3 PWM 50 Hz | PB4/PB5 | 2 серво; tilt повторює нахил MPU-6050 (pitch) |
-| GPIO | PC13 / PA5 | B1 (або клавіша `h`) → HOLD; LED блимає в LIVE, горить у HOLD |
-| SPI1 mode 0 | PB3/PA6/PA7, CS PB0 | `W25Q64: JEDEC ID …` (у Wokwi чипа немає → `not connected`) |
+Компоненти — лише з пулу методички для форми B: MPU-6050, LCD1602 (I²C), Potentiometer, Push button, UART Logger, Logic Analyzer.
 
-Логічний аналізатор у схемі пише SCL, SDA, PWM_PAN, UART_TX у `lr1-capture.vcd`. Файл відкривається в PulseView або GTKWave.
+| Інтерфейс | Пін | Компонент | Що видно |
+|---|---|---|---|
+| USART2 115200 8N1 | PA2/PA3 | UART Logger | банер, `[ OK ]` для кожної `MX_*_Init()`, `tick N …` щосекунди |
+| I2C1 100 kHz | PB8/PB9 | MPU-6050 (0x68), LCD1602 (0x27) | I²C-скан → `0x27 0x68`, `WHO_AM_I = 0x68`, pitch/roll і потенціометр на LCD |
+| ADC1_IN0 | PA0 | Potentiometer | `pot=0..4095` |
+| GPIO | PC13 / PA5 | Push button / LED LD4 | кнопка → LIVE/HOLD, LED горить у HOLD |
+
+Логічний аналізатор пише SCL, SDA, UART_TX, BTN у VCD (VS Code: `wokwi.vcd` після зупинки симуляції; `make check`: `lr1-check.vcd`). Декодування: `sigrok-cli -I vcd:downsample=50 -i lr1-check.vcd -P i2c:scl=SCL:sda=SDA`. Звіт: [docs/report.md](docs/report.md), відео — посилання у звіті.
 
 ## Справжня плата (бонус)
 

@@ -1,0 +1,34 @@
+# Автоматична перевірка bring-up ЛР1 у Wokwi CLI (make check).
+# Повторює ручну демонстрацію: старт, потенціометр (ADC), нахил MPU-6050 (I2C), кнопка B1 (GPIO).
+name: LR1 bring-up
+version: 1
+author: Yevhenii Sas
+steps:
+  - wait-serial: '[ OK ] I2C1 100 kHz'
+  - wait-serial: 'MPU-6050: WHO_AM_I = 0x68 (match)'
+  - wait-serial: 'Ready. B1 -> LIVE/HOLD.'
+  - wait-serial: 'tick 1 '
+  - set-control:
+      part-id: pot
+      control: position
+      value: 0.75
+  - set-control:
+      part-id: imu
+      control: accelX
+      value: -0.5
+  - set-control:
+      part-id: imu
+      control: accelZ
+      value: 0.87
+  - wait-serial: 'tick 3 '
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 1
+  - delay: 150ms
+  - set-control:
+      part-id: btn1
+      control: pressed
+      value: 0
+  - wait-serial: '| HOLD'
+  - wait-serial: 'tick 5 '

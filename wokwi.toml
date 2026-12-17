@@ -1,0 +1,7 @@
+[wokwi]
+version = 1
+firmware = 'firmware/build/firmware.hex'
+elf = 'firmware/build/firmware.elf'
+# gdbServerPort тут не вказано: з ним wokwi-cli без сценарію ставить симуляцію на паузу
+# до підключення GDB і make sim зависає (проблема 12). Для налагодження в VS Code:
+# F1 -> "Wokwi: Start Simulator and Wait for Debugger".
